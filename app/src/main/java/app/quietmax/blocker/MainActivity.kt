@@ -15,6 +15,7 @@ import app.quietmax.blocker.config.AppConfig
 import app.quietmax.blocker.core.BlockController
 import app.quietmax.blocker.core.BlockPreferences
 import app.quietmax.blocker.core.BlockService
+import app.quietmax.blocker.guard.BackgroundGuard
 import app.quietmax.blocker.ui.ProtectionStatus
 
 /**
@@ -57,6 +58,24 @@ class MainActivity : Activity() {
         val copyAdb = findViewById<Button>(R.id.copy_adb_button)
         copyAdb.setText(R.string.btn_open_instruction_no_pc)
         copyAdb.setOnClickListener { showNoPcInstructionDialog() }
+
+        findViewById<Button>(R.id.power_kill_button).setOnClickListener {
+            BackgroundGuard.powerKill(this) { result ->
+                AlertDialog.Builder(this)
+                    .setTitle(R.string.dialog_power_kill_title)
+                    .setMessage(result.note)
+                    .setPositiveButton(R.string.btn_open_target_settings) { _, _ ->
+                        BackgroundGuard.openTargetAppSettings(this)
+                    }
+                    .setNegativeButton(R.string.btn_ok, null)
+                    .show()
+                refreshStatus()
+            }
+        }
+
+        findViewById<Button>(R.id.open_target_settings_button).setOnClickListener {
+            BackgroundGuard.openTargetAppSettings(this)
+        }
 
         requestNotificationPermissionIfNeeded()
     }

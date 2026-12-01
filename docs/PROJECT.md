@@ -88,5 +88,13 @@ APK: `app/build/outputs/apk/debug/app-debug.apk`
 |---|---|---|
 | 2.0-kotlin | `c8eda4b` | APK РІ СЂРµРїРѕ |
 | 2.0-kotlin | `50315f6` | Р РµР¶РёРј Р±РµР· РєРѕРјРїР° (СЃ Usage Stats) |
-| 2.1-kotlin | вЂ” | Kill РІСЃРµРіРѕ С„РѕРЅР° Р±РµР· Usage Stats + РёРЅСЃС‚СЂСѓРєС†РёСЏ Р±РµР· РєРѕРјРїР° |
+| 2.1-kotlin | `a0fc8a3` | Kill РІСЃРµРіРѕ С„РѕРЅР° Р±РµР· Usage Stats + РёРЅСЃС‚СЂСѓРєС†РёСЏ Р±РµР· РєРѕРјРїР° |
+| 2.2-kotlin | вЂ” | РљРЅРѕРїРєРё В«РћС‚РјРµРЅРёС‚СЊ С„РѕРЅ MAXВ» (Р·Р°Р»Рї kill) Рё В«РћС‚РєСЂС‹С‚СЊ MAX (force stop)В» |
 | 1.0 (РѕСЂРёРіРёРЅР°Р») | вЂ” | R8 APK, С‚РѕР»СЊРєРѕ Device Owner |
+
+## Диагностика (01.12.2026)
+
+- Страж работает: `block_requested=true`, GuardService foreground, kill каждые 3 с.
+- Слушатель уведомлений включён.
+- MAX: без suspend/hide (нет DO); после kill процесс умирает, но job WorkManager может поднять заново.
+- Обычное приложение **не может** отменить чужие job'и/push — нужен Device Owner.

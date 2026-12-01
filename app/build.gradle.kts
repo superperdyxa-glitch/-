@@ -1,4 +1,4 @@
-﻿plugins {
+plugins {
     id("com.android.application")
     id("org.jetbrains.kotlin.android")
 }
@@ -13,8 +13,8 @@ android {
         applicationId = "app.quietmax.blocker"
         minSdk = 26
         targetSdk = 35
-        versionCode = 3
-        versionName = "2.1-kotlin"
+        versionCode = 4
+        versionName = "2.2-kotlin"
     }
 
     buildTypes {

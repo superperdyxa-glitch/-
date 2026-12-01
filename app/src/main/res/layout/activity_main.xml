@@ -188,6 +188,28 @@
             android:textColor="@color/text_primary"
             android:textSize="15sp" />
 
+        <Button
+            android:id="@+id/power_kill_button"
+            android:layout_width="match_parent"
+            android:layout_height="56dp"
+            android:layout_marginTop="10dp"
+            android:background="@drawable/button_primary"
+            android:stateListAnimator="@null"
+            android:text="@string/btn_power_kill"
+            android:textColor="@color/ink"
+            android:textSize="15sp" />
+
+        <Button
+            android:id="@+id/open_target_settings_button"
+            android:layout_width="match_parent"
+            android:layout_height="56dp"
+            android:layout_marginTop="10dp"
+            android:background="@drawable/button_secondary"
+            android:stateListAnimator="@null"
+            android:text="@string/btn_open_target_settings"
+            android:textColor="@color/text_primary"
+            android:textSize="15sp" />
+
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"

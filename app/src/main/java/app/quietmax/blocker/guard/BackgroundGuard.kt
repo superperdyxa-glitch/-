@@ -2,24 +2,29 @@ package app.quietmax.blocker.guard
 
 import android.app.ActivityManager
 import android.content.Context
+import android.content.Intent
+import android.net.Uri
+import android.os.Handler
+import android.os.Looper
+import android.provider.Settings
 import app.quietmax.blocker.config.AppConfig
 import app.quietmax.blocker.core.BlockPreferences
 
 /**
- * Режим без компьютера — гасит ВСЁ фоновое у цели, без Usage Stats:
- * - killBackgroundProcesses (процессы и службы в фоне)
- * - системные фоновые задачи через ActivityManager
- *
- * Уведомления гасит [MaxNotificationListener] (отдельно).
- * Доступ к статистике использования НЕ требуется.
+ * Режим без компьютера — гасит фон MAX.
+ * [powerKill] — агрессивный «залп» kill при нажатии кнопки.
  */
 object BackgroundGuard {
 
+    data class PowerKillResult(
+        val killCalls: Int,
+        val targetInstalled: Boolean,
+        val note: String,
+    )
+
     /**
-     * Снимает фоновые процессы цели.
-     * `killBackgroundProcesses` безопасен: не трогает приложение,
-     * если оно сейчас на экране.
-     * @return true, если был kill-вызов
+     * Обычный kill фонового процесса (цикл стража).
+     * `killBackgroundProcesses` не трогает приложение, если оно на экране.
      */
     fun killTargetBackground(context: Context): Boolean {
         if (!BlockPreferences.isBlockRequested(context)) return false
@@ -31,45 +36,95 @@ object BackgroundGuard {
         return try {
             val am = context.getSystemService(Context.ACTIVITY_SERVICE) as ActivityManager
             am.killBackgroundProcesses(target)
-            killRunningServices(am, target)
             true
         } catch (_: Exception) {
             false
         }
     }
 
-    @Suppress("DEPRECATION")
-    private fun killRunningServices(am: ActivityManager, target: String) {
-        try {
-            val processes = am.getRunningAppProcesses() ?: return
-            for (info in processes) {
-                if (info.pid <= 0) continue
-                // importance >= 400 — cached/service; foreground = 100
-                if (info.importance <= ActivityManager.RunningAppProcessInfo.IMPORTANCE_FOREGROUND) {
-                    continue
+    /**
+     * Агрессивный залп: несколько kill подряд + повтор через паузы.
+     * Job'ы и push чужого приложения отменить обычное приложение не может —
+     * это ограничение Android (нужен Device Owner / shell).
+     */
+    fun powerKill(context: Context, onDone: (PowerKillResult) -> Unit) {
+        val target = AppConfig.TARGET_PACKAGE
+        if (!isPackageInstalled(context, target)) {
+            onDone(
+                PowerKillResult(
+                    killCalls = 0,
+                    targetInstalled = false,
+                    note = "Пакет не установлен",
+                )
+            )
+            return
+        }
+
+        val am = context.getSystemService(Context.ACTIVITY_SERVICE) as ActivityManager
+        var calls = 0
+        val handler = Handler(Looper.getMainLooper())
+        // 6 залпов с паузой 250 мс — шанс поймать окно после job
+        val total = 6
+        val step = object : Runnable {
+            override fun run() {
+                try {
+                    am.killBackgroundProcesses(target)
+                    calls++
+                } catch (_: Exception) {
                 }
-                // только фон — killBackgroundProcesses не берёт foreground
-                am.killBackgroundProcesses(target)
-                break
+                if (calls < total) {
+                    handler.postDelayed(this, 250L)
+                } else {
+                    onDone(
+                        PowerKillResult(
+                            killCalls = calls,
+                            targetInstalled = true,
+                            note = "Выполнено $calls kill-вызовов. " +
+                                "Job'ы и push Android сам не отменит — " +
+                                "для полной блокировки нужен Device Owner (ADB).",
+                        )
+                    )
+                }
             }
+        }
+        handler.post(step)
+    }
+
+    /** Открывает карточку приложения — там «Принудительно остановить». */
+    fun openTargetAppSettings(context: Context) {
+        val intent = Intent(
+            Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
+            Uri.parse("package:${AppConfig.TARGET_PACKAGE}"),
+        ).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        try {
+            context.startActivity(intent)
         } catch (_: Exception) {
         }
     }
 
-    private fun isPackageInstalled(context: Context, pkg: String): Boolean = try {
+    /** Открывает слушатель уведомлений (гашение пушей MAX). */
+    fun openNotificationListenerSettings(context: Context) {
+        try {
+            context.startActivity(
+                Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS)
+                    .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+            )
+        } catch (_: Exception) {
+        }
+    }
+
+    fun isPackageInstalled(context: Context, pkg: String): Boolean = try {
         context.packageManager.getPackageInfo(pkg, 0)
         true
     } catch (_: Exception) {
         false
     }
 
-    /** Совместимость со старыми вызовами. */
     fun killTargetIfInBackground(context: Context): Boolean = killTargetBackground(context)
 
-    /** Usage Access больше не нужен — заглушка для старого кода. */
     fun isUsageAccessGranted(context: Context): Boolean = true
 
     fun openUsageAccessSettings(context: Context) {
-        // no-op: режим без компа работает без статистики
+        // не используется
     }
 }

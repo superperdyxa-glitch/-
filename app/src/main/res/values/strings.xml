@@ -57,10 +57,13 @@
     <string name="btn_open_instruction_no_pc">Инструкция без компа</string>
     <string name="btn_open_instruction">Инструкция ADB (опц.)</string>
     <string name="btn_copy_adb">Скопировать команду ADB</string>
+    <string name="btn_power_kill">Отменить фон MAX сейчас</string>
+    <string name="btn_open_target_settings">Открыть MAX (принудительно остановить)</string>
     <string name="btn_copy_command">Скопировать команду</string>
     <string name="btn_close">Закрыть</string>
     <string name="btn_ok">Понятно</string>
     <string name="btn_open_notify_settings">Включить гашение уведомлений</string>
+    <string name="dialog_power_kill_title">Фон MAX</string>
 
     <string name="how_it_works_label">КАК ЭТО РАБОТАЕТ</string>
     <string name="how_it_works_body">Без компьютера: приложение само убивает процессы и службы MAX, когда мессенджер уходит в фон (каждые 3 секунды). Уведомления гасит слушатель. Статистика использования не нужна, ADB не нужен.</string>
