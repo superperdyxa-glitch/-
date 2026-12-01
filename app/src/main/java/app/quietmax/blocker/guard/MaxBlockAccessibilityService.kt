@@ -1,47 +1,47 @@
 package app.quietmax.blocker.guard
 
 import android.accessibilityservice.AccessibilityService
+import android.content.Intent
+import android.os.Handler
+import android.os.Looper
 import android.view.accessibility.AccessibilityEvent
 import android.view.accessibility.AccessibilityNodeInfo
+import app.quietmax.blocker.MainActivity
 import app.quietmax.blocker.config.AppConfig
 import app.quietmax.blocker.core.BlockPreferences
 
 /**
- * 1) Не даёт зайти в MAX — сворачивает на главный.
- * 2) Авто-нажимает «Принудительно остановить» в карточке приложения,
- *    когда пользователь в приложении нажал «Отменить фон MAX» —
- *    руками в настройках ничего делать не нужно.
+ * 1) Блокирует вход в MAX: окно мессенджера → HOME + kill (+ наш экран).
+ * 2) Авто-нажимает «Принудительно остановить» в карточке приложения.
  */
 class MaxBlockAccessibilityService : AccessibilityService() {
 
+    private val handler = Handler(Looper.getMainLooper())
+    private var lastBlockAt = 0L
+
     override fun onAccessibilityEvent(event: AccessibilityEvent?) {
         if (event == null) return
-
         val pkg = event.packageName?.toString() ?: return
 
-        // — авто force-stop, если запросили из приложения —
+        // — авто force-stop —
         if (BlockPreferences.isForceStopPending(this)) {
-            val looksLikeSettings = pkg.contains("settings", ignoreCase = true) ||
-                pkg.contains("launcher", ignoreCase = true) ||
-                pkg.contains("transsion", ignoreCase = true) ||
-                pkg.contains("vendor", ignoreCase = true)
-            if (looksLikeSettings || pkg == "com.android.settings") {
+            val isSettings = pkg.contains("settings", true) ||
+                pkg.contains("transsion", true) ||
+                pkg == "com.android.settings" ||
+                pkg.contains("launcher", true)
+            if (isSettings) {
                 if (tryAutoForceStop()) {
                     BlockPreferences.setForceStopPending(this, false)
-                    try {
-                        performGlobalAction(GLOBAL_ACTION_HOME)
-                    } catch (_: Exception) {
-                    }
+                    goHome()
                     BackgroundGuard.killTargetBackground(this)
-                    return
                 }
             }
         }
 
         // — блок входа в MAX —
+        if (pkg != AppConfig.TARGET_PACKAGE) return
         if (!BlockPreferences.isBlockRequested(this)) return
         if (BlockPreferences.isDeviceOwnerMode(this)) return
-        if (pkg != AppConfig.TARGET_PACKAGE) return
 
         when (event.eventType) {
             AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED,
@@ -51,56 +51,90 @@ class MaxBlockAccessibilityService : AccessibilityService() {
         }
     }
 
-    override fun onInterrupt() {
-        // noop
-    }
+    override fun onInterrupt() = Unit
 
     private fun blockNow() {
-        try {
-            performGlobalAction(GLOBAL_ACTION_HOME)
-        } catch (_: Exception) {
-        }
+        val now = System.currentTimeMillis()
+        if (now - lastBlockAt < 400) return
+        lastBlockAt = now
+
         try {
             val am = getSystemService(ACTIVITY_SERVICE) as android.app.ActivityManager
             am.killBackgroundProcesses(AppConfig.TARGET_PACKAGE)
         } catch (_: Exception) {
         }
+
+        // 1) HOME
+        try {
+            performGlobalAction(GLOBAL_ACTION_HOME)
+        } catch (_: Exception) {
+        }
+
+        // 2) ещё раз HOME через intent (Transsion sometimes ignores global action)
+        handler.postDelayed({
+            try {
+                startActivity(
+                    Intent(Intent.ACTION_MAIN)
+                        .addCategory(Intent.CATEGORY_HOME)
+                        .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                )
+            } catch (_: Exception) {
+            }
+        }, 80)
+
+        // 3) наш экран поверх — чтобы точно не остались в MAX
+        handler.postDelayed({
+            try {
+                startActivity(
+                    Intent(this, MainActivity::class.java)
+                        .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                )
+            } catch (_: Exception) {
+            }
+            try {
+                val am = getSystemService(ACTIVITY_SERVICE) as android.app.ActivityManager
+                am.killBackgroundProcesses(AppConfig.TARGET_PACKAGE)
+            } catch (_: Exception) {
+            }
+        }, 160)
     }
 
-    /**
-     * Ищет на экране кнопку «Принудительно остановить» / Force stop
-     * и нажимает её. true — если нажали (или уже остановлено).
-     */
+    private fun goHome() {
+        try {
+            performGlobalAction(GLOBAL_ACTION_HOME)
+        } catch (_: Exception) {
+        }
+        handler.postDelayed({
+            try {
+                startActivity(
+                    Intent(Intent.ACTION_MAIN)
+                        .addCategory(Intent.CATEGORY_HOME)
+                        .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                )
+            } catch (_: Exception) {
+            }
+        }, 80)
+    }
+
     private fun tryAutoForceStop(): Boolean {
         val root = rootInActiveWindow ?: return false
-        return clickForceStop(root) || confirmForceStopDialog(root)
+        return clickForceStop(root) || confirmDialog(root)
     }
 
     private fun clickForceStop(node: AccessibilityNodeInfo): Boolean {
-        val text = (node.text?.toString() ?: "") + " " +
-            (node.contentDescription?.toString() ?: "")
-        val lower = text.lowercase()
+        val text = ((node.text?.toString() ?: "") + " " +
+            (node.contentDescription?.toString() ?: "")).lowercase()
 
-        val isForceStop = lower.contains("force stop") ||
-            lower.contains("принудительн") ||
-            lower.contains("остановить приложение") ||
-            lower.contains("остановить ") && lower.contains("макс").not() && lower.contains("oneme").not() &&
-                (lower.contains("остановить") && !lower.contains("силой остановить") ||
-                    lower == "остановить" ||
-                    lower.contains("force-stop"))
+        val matched = text.contains("force stop") ||
+            text.contains("force-stop") ||
+            text.contains("принудительно остановить") ||
+            text.contains("принудительная остановка") ||
+            text.contains("остановить принудительно")
 
-        // точнее: русские OEM часто пишут «Принудительно остановить»
-        val matched = lower.contains("force stop") ||
-            lower.contains("force-stop") ||
-            lower.contains("принудительно остановить") ||
-            lower.contains("принудительная остановка") ||
-            lower.contains("остановить принудительно")
-
-        if (matched && node.isClickable) {
-            return node.performAction(AccessibilityNodeInfo.ACTION_CLICK)
-        }
-        if (matched && !node.isClickable) {
-            // поднимаемся к кликабельному предку
+        if (matched) {
+            if (node.isClickable) {
+                return node.performAction(AccessibilityNodeInfo.ACTION_CLICK)
+            }
             var p = node.parent
             while (p != null) {
                 if (p.isClickable) {
@@ -114,21 +148,15 @@ class MaxBlockAccessibilityService : AccessibilityService() {
             val child = node.getChild(i) ?: continue
             if (clickForceStop(child)) return true
         }
-        // unused
-        @Suppress("UNUSED_EXPRESSION")
-        isForceStop
         return false
     }
 
-    /** На некоторых OEM после нажатия спрашивают «ОК / Отмена». */
-    private fun confirmForceStopDialog(root: AccessibilityNodeInfo): Boolean {
-        val labels = listOf("ok", "okay", "хорошо", "да", "force stop", "остановить")
+    private fun confirmDialog(root: AccessibilityNodeInfo): Boolean {
+        val okLabels = setOf("ok", "okay", "хорошо", "да", "force stop", "остановить", "принудительно остановить")
         fun walk(node: AccessibilityNodeInfo): Boolean {
             val t = (node.text?.toString() ?: node.contentDescription?.toString() ?: "")
                 .trim().lowercase()
-            if (t in labels && node.isClickable) {
-                // не жмём «Отмена»
-                if (t == "cancel" || t == "отмена") return false
+            if (t in okLabels && node.isClickable) {
                 return node.performAction(AccessibilityNodeInfo.ACTION_CLICK)
             }
             for (i in 0 until node.childCount) {

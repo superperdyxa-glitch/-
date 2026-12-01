@@ -22,6 +22,16 @@
     <string name="status_local_active_eyebrow">БЕЗ КОМПЬЮТЕРА</string>
     <string name="status_local_active_title">Фон %1$s гасится</string>
     <string name="status_local_active_detail">Страж убивает процессы и службы MAX каждые 3 секунды. Уведомления гасит слушатель (если включён). ADB и статистика не нужны.</string>
+    <string name="status_entry_blocked_detail">Вход в MAX закрыт: при открытии служба сразу возвращает на главный экран и снимает процесс.</string>
+    <string name="status_a11y_needed_eyebrow">НУЖНА СЛУЖБА</string>
+    <string name="status_a11y_needed_title">Включите «Тихий режим»</string>
+    <string name="status_a11y_needed_detail">Без службы доступности в MAX ещё можно зайти. Один раз: Специальные возможности → Тихий режим → вкл. Нажмите кнопку ниже.</string>
+    <string name="btn_stop_max">Остановить MAX</string>
+    <string name="btn_enable_a11y">Разрешить не заходить в MAX</string>
+    <string name="dialog_a11y_title">Блокировка входа</string>
+    <string name="dialog_a11y_need">Чтобы в MAX нельзя было зайти, один раз включите службу «Тихий режим»:\n\nНастройки → Специальные возможности → Тихий режим → вкл.\n\nВернитесь в приложение и снова нажмите большую кнопку.</string>
+    <string name="dialog_disable_title">Снять блокировку?</string>
+    <string name="dialog_disable_message">MAX снова можно будет открыть, фон перестанет гаситься.</string>
 
     <string name="status_active_eyebrow">ЗАЩИТА АКТИВНА (ADB)</string>
     <string name="status_active_title">%1$s остановлен</string>
@@ -79,7 +89,7 @@
     <string name="footer_local">Работает локально · без интернета\nЦель: %1$s</string>
 
     <string name="dialog_no_pc_title">Инструкция без компьютера</string>
-    <string name="dialog_no_pc_message">1. Установите этот APK на телефон (уже установлен).\n\n2. Нажмите «Включить без компьютера».\n\n3. Разрешите уведомления приложения, если система спросит (Android 13+).\n\n4. Чтобы MAX вообще нельзя было открыть:\nНастройки → Специальные возможности → Тихий режим → включить.\n\n5. Гашение пушей (опц.):\nНастройки → Уведомления → Доступ к уведомлениям → Тихий режим → вкл.\n\n6. Не вычищайте «Тихий режим» из недавних и не ограничивайте батарею.\n\nADB и доступ к статистике НЕ нужны.</string>
+    <string name="dialog_no_pc_message">1. Установите этот APK (уже установлен).\n\n2. Нажмите ОДНУ большую кнопку в приложении — она включит защиту.\n\n3. Если попросит — включите службу «Тихий режим» (Специальные возможности). Без неё в MAX ещё можно зайти.\n\n4. Снова нажмите кнопку — MAX остановится, при открытии будет сбрасываться на главный экран.\n\n5. Долгое нажатие на кнопку — снять блокировку.\n\nADB и статистика НЕ нужны.</string>
 
     <string name="dialog_adb_title">Однократная настройка ADB (опц.)</string>
     <string name="dialog_adb_message">Компьютер НЕ обязателен — достаточно «Включить без компьютера».\n\nЕсли нужна полная системная блокировка:\n1. Включите «Отладку по USB».\n2. Выполните на ПК:\n\nadb shell dpm set-device-owner app.quietmax.blocker/.admin.MaxBlockAdminReceiver\n\n3. Вернитесь и нажмите «Заблокировать».</string>

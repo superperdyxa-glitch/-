@@ -16,7 +16,6 @@
         android:paddingBottom="32dp">
 
         <TextView
-            android:id="@+id/header_eyebrow"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:fontFamily="monospace"
@@ -30,7 +29,6 @@
             android:id="@+id/header_title"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:lineSpacingExtra="0dp"
             android:lineSpacingMultiplier="0.96"
             android:paddingTop="20dp"
             android:paddingBottom="12dp"
@@ -39,7 +37,6 @@
             android:textStyle="bold" />
 
         <TextView
-            android:id="@+id/header_subtitle"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:paddingBottom="24dp"
@@ -157,69 +154,16 @@
             </LinearLayout>
         </LinearLayout>
 
+        <!-- ЕДИНСТВЕННАЯ кнопка -->
         <Button
             android:id="@+id/primary_button"
             android:layout_width="match_parent"
-            android:layout_height="56dp"
+            android:layout_height="60dp"
             android:layout_marginTop="16dp"
             android:background="@drawable/button_primary"
             android:stateListAnimator="@null"
             android:textColor="@color/ink"
-            android:textSize="15sp" />
-
-        <Button
-            android:id="@+id/secondary_button"
-            android:layout_width="match_parent"
-            android:layout_height="56dp"
-            android:layout_marginTop="10dp"
-            android:background="@drawable/button_secondary"
-            android:stateListAnimator="@null"
-            android:textColor="@color/text_primary"
-            android:textSize="15sp" />
-
-        <Button
-            android:id="@+id/copy_adb_button"
-            android:layout_width="match_parent"
-            android:layout_height="56dp"
-            android:layout_marginTop="10dp"
-            android:background="@drawable/button_secondary"
-            android:stateListAnimator="@null"
-            android:text="@string/btn_copy_adb"
-            android:textColor="@color/text_primary"
-            android:textSize="15sp" />
-
-        <Button
-            android:id="@+id/power_kill_button"
-            android:layout_width="match_parent"
-            android:layout_height="56dp"
-            android:layout_marginTop="10dp"
-            android:background="@drawable/button_primary"
-            android:stateListAnimator="@null"
-            android:text="@string/btn_power_kill"
-            android:textColor="@color/ink"
-            android:textSize="15sp" />
-
-        <Button
-            android:id="@+id/open_target_settings_button"
-            android:layout_width="match_parent"
-            android:layout_height="56dp"
-            android:layout_marginTop="10dp"
-            android:background="@drawable/button_secondary"
-            android:stateListAnimator="@null"
-            android:text="@string/btn_open_target_settings"
-            android:textColor="@color/text_primary"
-            android:textSize="15sp" />
-
-        <Button
-            android:id="@+id/open_accessibility_button"
-            android:layout_width="match_parent"
-            android:layout_height="56dp"
-            android:layout_marginTop="10dp"
-            android:background="@drawable/button_primary"
-            android:stateListAnimator="@null"
-            android:text="@string/btn_open_accessibility"
-            android:textColor="@color/ink"
-            android:textSize="15sp" />
+            android:textSize="16sp" />
 
         <TextView
             android:id="@+id/a11y_status"
@@ -233,11 +177,23 @@
             android:textStyle="bold" />
 
         <TextView
+            android:id="@+id/instruction_link"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center"
+            android:paddingTop="16dp"
+            android:paddingBottom="8dp"
+            android:text="@string/btn_open_instruction_no_pc"
+            android:textColor="@color/cyan"
+            android:textSize="14sp"
+            android:textStyle="bold" />
+
+        <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:fontFamily="monospace"
             android:letterSpacing="0.12"
-            android:paddingTop="28dp"
+            android:paddingTop="20dp"
             android:text="@string/how_it_works_label"
             android:textColor="@color/cyan"
             android:textSize="11sp"
