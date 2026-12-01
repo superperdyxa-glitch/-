@@ -41,6 +41,7 @@ class MaxBlockAccessibilityService : AccessibilityService() {
         // — блок входа в MAX —
         if (pkg != AppConfig.TARGET_PACKAGE) return
         if (!BlockPreferences.isBlockRequested(this)) return
+        if (!BlockPreferences.isEntryBlockEnabled(this)) return
         if (BlockPreferences.isDeviceOwnerMode(this)) return
 
         when (event.eventType) {

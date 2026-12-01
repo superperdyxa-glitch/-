@@ -154,7 +154,7 @@
             </LinearLayout>
         </LinearLayout>
 
-        <!-- ЕДИНСТВЕННАЯ кнопка -->
+        <!-- Основная кнопка -->
         <Button
             android:id="@+id/primary_button"
             android:layout_width="match_parent"
@@ -164,6 +164,30 @@
             android:stateListAnimator="@null"
             android:textColor="@color/ink"
             android:textSize="16sp" />
+
+        <!-- Снять блокировку -->
+        <Button
+            android:id="@+id/disable_button"
+            android:layout_width="match_parent"
+            android:layout_height="52dp"
+            android:layout_marginTop="10dp"
+            android:background="@drawable/button_secondary"
+            android:stateListAnimator="@null"
+            android:text="@string/btn_disable_all"
+            android:textColor="@color/text_primary"
+            android:textSize="15sp" />
+
+        <!-- Откл / вкл ограничение входа -->
+        <Button
+            android:id="@+id/entry_block_button"
+            android:layout_width="match_parent"
+            android:layout_height="52dp"
+            android:layout_marginTop="10dp"
+            android:background="@drawable/button_secondary"
+            android:stateListAnimator="@null"
+            android:text="@string/btn_disable_entry_block"
+            android:textColor="@color/text_primary"
+            android:textSize="15sp" />
 
         <TextView
             android:id="@+id/a11y_status"

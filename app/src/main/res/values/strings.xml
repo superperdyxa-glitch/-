@@ -28,10 +28,21 @@
     <string name="status_a11y_needed_detail">Без службы доступности в MAX ещё можно зайти. Один раз: Специальные возможности → Тихий режим → вкл. Нажмите кнопку ниже.</string>
     <string name="btn_stop_max">Остановить MAX</string>
     <string name="btn_enable_a11y">Разрешить не заходить в MAX</string>
+    <string name="btn_disable_all">Откл. блокировку</string>
+    <string name="btn_disable_entry_block">Откл. ограничение входа</string>
+    <string name="btn_enable_entry_block">Вкл. ограничение входа</string>
+    <string name="btn_restrict_data">Ограничить данные MAX</string>
+    <string name="status_entry_off">Вход в MAX разрешён (блок фона активен)</string>
+    <string name="status_entry_on">Вход в MAX закрыт</string>
+    <string name="toast_entry_off">Ограничение входа выключено</string>
+    <string name="toast_entry_on">Ограничение входа включено</string>
+    <string name="toast_disabled">Блокировка снята</string>
+    <string name="dialog_data_title">Данные MAX</string>
+    <string name="dialog_data_message">Чтобы MAX не собирал данные:\n\n1. Не открывайте его (вход закрыт).\n2. Фон убивается каждые 3 секунды — пока процесс мёртв, отправить нечего.\n3. Ограничьте фоновые данные в карточке приложения (кнопка ниже).\n\nПолный запрет интернета для MAX — только через Device Owner (ADB) или firewall.</string>
     <string name="dialog_a11y_title">Блокировка входа</string>
     <string name="dialog_a11y_need">Чтобы в MAX нельзя было зайти, один раз включите службу «Тихий режим»:\n\nНастройки → Специальные возможности → Тихий режим → вкл.\n\nВернитесь в приложение и снова нажмите большую кнопку.</string>
     <string name="dialog_disable_title">Снять блокировку?</string>
-    <string name="dialog_disable_message">MAX снова можно будет открыть, фон перестанет гаситься.</string>
+    <string name="dialog_disable_message">MAX снова можно будет открыть, фон перестанет гаситься, данные снова сможет собирать.</string>
 
     <string name="status_active_eyebrow">ЗАЩИТА АКТИВНА (ADB)</string>
     <string name="status_active_title">%1$s остановлен</string>
@@ -84,8 +95,8 @@
     <string name="toast_force_stop_auto">Останавливаю фон MAX…</string>
 
     <string name="how_it_works_label">КАК ЭТО РАБОТАЕТ</string>
-    <string name="how_it_works_body">Без компьютера: приложение само убивает процессы и службы MAX, когда мессенджер уходит в фон (каждые 3 секунды). Уведомления гасит слушатель. Статистика использования не нужна, ADB не нужен.</string>
-    <string name="how_it_works_note">Опционально: Device Owner через ADB блокирует пакет сильнее (suspend + hide). Обычный режим работает на любом телефоне после установки APK.</string>
+    <string name="how_it_works_body">Без компьютера: фон MAX убивается каждые 3 секунды — пока процесс мёртв, данные отправить нельзя. Ограничение входа не даёт открыть мессенджер. Уведомления гасит слушатель. Статистика и ADB не нужны.</string>
+    <string name="how_it_works_note">Чтобы MAX не собирал данные: не открывайте его, держите блокировку включённой, ограничьте фоновые данные в настройках. Полный запрет сети — Device Owner (ADB) или firewall.</string>
     <string name="footer_local">Работает локально · без интернета\nЦель: %1$s</string>
 
     <string name="dialog_no_pc_title">Инструкция без компьютера</string>

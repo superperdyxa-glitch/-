@@ -20,8 +20,10 @@ import app.quietmax.blocker.guard.MaxBlockAccessibilityService
 import app.quietmax.blocker.ui.ProtectionStatus
 
 /**
- * Один экран — одна кнопка.
- * Жмёшь: включить защиту → включить службу → остановить MAX.
+ * Экран «Тихий режим»:
+ * - основная кнопка — включить/остановить MAX
+ * - «Откл. блокировку» — снять всё
+ * - «Откл. ограничение входа» — разрешить открывать MAX, но фон всё равно гасить
  */
 class MainActivity : Activity() {
 
@@ -32,6 +34,8 @@ class MainActivity : Activity() {
     private lateinit var packageValue: TextView
     private lateinit var processValue: TextView
     private lateinit var primaryButton: Button
+    private lateinit var disableButton: Button
+    private lateinit var entryBlockButton: Button
     private lateinit var a11yStatus: TextView
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -45,6 +49,8 @@ class MainActivity : Activity() {
         packageValue = findViewById(R.id.package_value)
         processValue = findViewById(R.id.process_value)
         primaryButton = findViewById(R.id.primary_button)
+        disableButton = findViewById(R.id.disable_button)
+        entryBlockButton = findViewById(R.id.entry_block_button)
         a11yStatus = findViewById(R.id.a11y_status)
 
         findViewById<TextView>(R.id.target_footer).text =
@@ -52,14 +58,11 @@ class MainActivity : Activity() {
         findViewById<TextView>(R.id.header_title).text =
             getString(R.string.header_title, AppConfig.TARGET_LABEL)
 
-        primaryButton.setOnClickListener { onSingleAction() }
+        primaryButton.setOnClickListener { onPrimaryAction() }
+        disableButton.setOnClickListener { confirmDisable() }
+        entryBlockButton.setOnClickListener { onToggleEntryBlock() }
         findViewById<TextView>(R.id.instruction_link).setOnClickListener {
             showNoPcInstructionDialog()
-        }
-        // долгое нажатие — снять блокировку
-        primaryButton.setOnLongClickListener {
-            confirmDisable()
-            true
         }
 
         requestNotificationPermissionIfNeeded()
@@ -72,26 +75,21 @@ class MainActivity : Activity() {
         refreshStatus()
     }
 
-    /**
-     * ЕДИНСТВЕННАЯ кнопка — пошагово доводит до полной остановки MAX.
-     * 1) Включить блок (если выключен)
-     * 2) Включить службу доступности (если выключена) — иначе зайти в MAX нельзя
-     * 3) Остановить MAX: kill + авто «Принудительно остановить»
-     * Долгое нажатие — снять блокировку.
-     */
-    private fun onSingleAction() {
-        // 1) блок включаем всегда
+    private fun onPrimaryAction() {
         if (!BlockPreferences.isBlockRequested(this)) {
             val err = BlockService.enableLocalBlocking(this)
             if (err != null) {
                 showActionError(err)
                 return
             }
+            // по умолчанию включаем и ограничение входа
+            BlockPreferences.setEntryBlockEnabled(this, true)
             toast(getString(R.string.toast_local_on))
         }
 
-        // 2) служба доступности обязана быть включена — иначе вход в MAX не блокируется
-        if (!MaxBlockAccessibilityService.isEnabled(this)) {
+        if (BlockPreferences.isEntryBlockEnabled(this) &&
+            !MaxBlockAccessibilityService.isEnabled(this)
+        ) {
             AlertDialog.Builder(this)
                 .setTitle(R.string.dialog_a11y_title)
                 .setMessage(R.string.dialog_a11y_need)
@@ -104,13 +102,34 @@ class MainActivity : Activity() {
             return
         }
 
-        // 3) остановка MAX одной кнопкой
+        // остановка + предупреждение про данные
         BlockPreferences.setForceStopPending(this, true)
         BackgroundGuard.powerKill(this) {
             BackgroundGuard.openTargetAppSettings(this)
             toast(getString(R.string.toast_force_stop_auto))
             refreshStatus()
         }
+    }
+
+    private fun onToggleEntryBlock() {
+        if (!BlockPreferences.isBlockRequested(this)) {
+            toast(getString(R.string.status_idle_title))
+            return
+        }
+        val enable = !BlockPreferences.isEntryBlockEnabled(this)
+        BlockPreferences.setEntryBlockEnabled(this, enable)
+
+        if (enable && !MaxBlockAccessibilityService.isEnabled(this)) {
+            toast(getString(R.string.toast_entry_on))
+            openAccessibilitySettings()
+        } else {
+            toast(
+                getString(
+                    if (enable) R.string.toast_entry_on else R.string.toast_entry_off
+                )
+            )
+        }
+        refreshStatus()
     }
 
     private fun confirmDisable() {
@@ -120,7 +139,8 @@ class MainActivity : Activity() {
             .setPositiveButton(R.string.btn_ok) { _, _ ->
                 val err = BlockService.disableBlocking(this)
                 if (err == null) {
-                    toast(getString(R.string.toast_unblocked))
+                    BlockPreferences.setEntryBlockEnabled(this, false)
+                    toast(getString(R.string.toast_disabled))
                 } else {
                     showActionError(err)
                 }
@@ -148,6 +168,7 @@ class MainActivity : Activity() {
         val requested = BlockPreferences.isBlockRequested(this)
         val installed = controller.isTargetInstalled()
         val blocked = controller.isTargetBlocked()
+        val entryOn = BlockPreferences.isEntryBlockEnabled(this)
         val a11yOn = MaxBlockAccessibilityService.isEnabled(this)
 
         val status = ProtectionStatus.evaluate(
@@ -158,30 +179,35 @@ class MainActivity : Activity() {
             isTargetBlocked = blocked,
         )
 
-        when (status) {
-            ProtectionStatus.LocalActive -> {
-                if (a11yOn) {
-                    bindStatus(
-                        eyebrow = getString(R.string.status_local_active_eyebrow),
-                        title = getString(R.string.status_local_active_title, AppConfig.TARGET_LABEL),
-                        detail = getString(R.string.status_entry_blocked_detail),
-                        primary = getString(R.string.btn_stop_max),
-                        eyebrowColor = getColor(R.color.mint),
-                        titleColor = getColor(R.color.mint),
-                    )
-                } else {
-                    bindStatus(
-                        eyebrow = getString(R.string.status_a11y_needed_eyebrow),
-                        title = getString(R.string.status_a11y_needed_title),
-                        detail = getString(R.string.status_a11y_needed_detail),
-                        primary = getString(R.string.btn_enable_a11y),
-                        eyebrowColor = getColor(R.color.amber),
-                        titleColor = getColor(R.color.amber),
-                    )
-                }
-            }
+        when {
+            requested && entryOn && a11yOn -> bindStatus(
+                eyebrow = getString(R.string.status_local_active_eyebrow),
+                title = getString(R.string.status_local_active_title, AppConfig.TARGET_LABEL),
+                detail = getString(R.string.status_entry_blocked_detail),
+                primary = getString(R.string.btn_stop_max),
+                eyebrowColor = getColor(R.color.mint),
+                titleColor = getColor(R.color.mint),
+            )
 
-            ProtectionStatus.Active -> bindStatus(
+            requested && entryOn && !a11yOn -> bindStatus(
+                eyebrow = getString(R.string.status_a11y_needed_eyebrow),
+                title = getString(R.string.status_a11y_needed_title),
+                detail = getString(R.string.status_a11y_needed_detail),
+                primary = getString(R.string.btn_enable_a11y),
+                eyebrowColor = getColor(R.color.amber),
+                titleColor = getColor(R.color.amber),
+            )
+
+            requested && !entryOn -> bindStatus(
+                eyebrow = getString(R.string.status_local_active_eyebrow),
+                title = getString(R.string.status_local_active_title, AppConfig.TARGET_LABEL),
+                detail = getString(R.string.status_entry_off),
+                primary = getString(R.string.btn_stop_max),
+                eyebrowColor = getColor(R.color.cyan),
+                titleColor = getColor(R.color.cyan),
+            )
+
+            status == ProtectionStatus.Active -> bindStatus(
                 eyebrow = getString(R.string.status_active_eyebrow),
                 title = getString(R.string.status_active_title, AppConfig.TARGET_LABEL),
                 detail = getString(R.string.status_active_detail),
@@ -190,7 +216,7 @@ class MainActivity : Activity() {
                 titleColor = getColor(R.color.mint),
             )
 
-            ProtectionStatus.WaitingForTarget -> bindStatus(
+            status == ProtectionStatus.WaitingForTarget -> bindStatus(
                 eyebrow = getString(R.string.status_waiting_eyebrow),
                 title = getString(R.string.status_waiting_title, AppConfig.TARGET_LABEL),
                 detail = getString(R.string.status_waiting_detail, AppConfig.TARGET_LABEL),
@@ -199,7 +225,7 @@ class MainActivity : Activity() {
                 titleColor = getColor(R.color.cyan),
             )
 
-            ProtectionStatus.Ready -> bindStatus(
+            status == ProtectionStatus.Ready -> bindStatus(
                 eyebrow = getString(R.string.status_ready_eyebrow),
                 title = getString(R.string.status_ready_title),
                 detail = getString(R.string.status_ready_detail, AppConfig.TARGET_LABEL),
@@ -208,7 +234,7 @@ class MainActivity : Activity() {
                 titleColor = getColor(R.color.text_primary),
             )
 
-            ProtectionStatus.OwnerMissing -> bindStatus(
+            status == ProtectionStatus.OwnerMissing -> bindStatus(
                 eyebrow = getString(R.string.status_owner_missing_eyebrow),
                 title = getString(R.string.status_owner_missing_title),
                 detail = getString(R.string.status_owner_missing_detail),
@@ -217,7 +243,7 @@ class MainActivity : Activity() {
                 titleColor = getColor(R.color.amber),
             )
 
-            ProtectionStatus.Idle -> bindStatus(
+            else -> bindStatus(
                 eyebrow = getString(R.string.status_idle_eyebrow),
                 title = getString(R.string.status_idle_title),
                 detail = getString(R.string.status_idle_detail),
@@ -253,28 +279,48 @@ class MainActivity : Activity() {
 
         processValue.text = when {
             blocked -> getString(R.string.value_blocked)
-            requested && a11yOn -> getString(R.string.value_killed)
+            requested && a11yOn && entryOn -> getString(R.string.value_killed)
             requested && !installed -> getString(R.string.value_will_block)
+            requested -> getString(R.string.value_killed)
             else -> getString(R.string.value_unrestricted)
         }
         processValue.setTextColor(
             getColor(
                 when {
                     blocked -> R.color.mint
-                    requested && a11yOn -> R.color.mint
+                    requested -> R.color.mint
                     else -> R.color.muted
                 }
             )
         )
 
+        // видимость / текст кнопок
+        disableButton.visibility =
+            if (requested) android.view.View.VISIBLE else android.view.View.GONE
+
+        if (requested) {
+            entryBlockButton.visibility = android.view.View.VISIBLE
+            entryBlockButton.text = if (entryOn) {
+                getString(R.string.btn_disable_entry_block)
+            } else {
+                getString(R.string.btn_enable_entry_block)
+            }
+        } else {
+            entryBlockButton.visibility = android.view.View.GONE
+        }
+
         when {
-            requested && a11yOn -> {
-                a11yStatus.text = getString(R.string.status_a11y_on)
+            requested && entryOn && a11yOn -> {
+                a11yStatus.text = getString(R.string.status_entry_on)
                 a11yStatus.setTextColor(getColor(R.color.mint))
             }
-            requested -> {
+            requested && entryOn -> {
                 a11yStatus.text = getString(R.string.status_a11y_off)
                 a11yStatus.setTextColor(getColor(R.color.amber))
+            }
+            requested && !entryOn -> {
+                a11yStatus.text = getString(R.string.status_entry_off)
+                a11yStatus.setTextColor(getColor(R.color.cyan))
             }
             else -> a11yStatus.text = ""
         }
@@ -300,11 +346,22 @@ class MainActivity : Activity() {
         AlertDialog.Builder(this)
             .setTitle(R.string.dialog_no_pc_title)
             .setMessage(R.string.dialog_no_pc_message)
-            .setPositiveButton(R.string.btn_open_accessibility) { _, _ ->
-                openAccessibilitySettings()
+            .setPositiveButton(R.string.dialog_data_title) { _, _ ->
+                showDataDialog()
             }
             .setNeutralButton(R.string.btn_ok, null)
             .setNegativeButton(R.string.btn_copy_adb) { _, _ -> copyAdbCommand() }
+            .show()
+    }
+
+    private fun showDataDialog() {
+        AlertDialog.Builder(this)
+            .setTitle(R.string.dialog_data_title)
+            .setMessage(R.string.dialog_data_message)
+            .setPositiveButton(R.string.btn_restrict_data) { _, _ ->
+                BackgroundGuard.openTargetDataUsage(this)
+            }
+            .setNegativeButton(R.string.btn_ok, null)
             .show()
     }
 

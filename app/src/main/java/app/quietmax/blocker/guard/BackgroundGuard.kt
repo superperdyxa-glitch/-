@@ -102,6 +102,27 @@ object BackgroundGuard {
         }
     }
 
+    /**
+     * Ограничение фоновых данных MAX (где поддерживается OEM).
+     * Не гарантирует 0% трафика — полный запрет сети только через Device Owner / firewall.
+     */
+    fun openTargetDataUsage(context: Context) {
+        val attempts = listOf(
+            Intent(Settings.ACTION_DATA_USAGE_SETTINGS),
+            Intent(
+                Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
+                Uri.parse("package:${AppConfig.TARGET_PACKAGE}"),
+            ),
+        )
+        for (intent in attempts) {
+            try {
+                context.startActivity(intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+                return
+            } catch (_: Exception) {
+            }
+        }
+    }
+
     /** Открывает слушатель уведомлений (гашение пушей MAX). */
     fun openNotificationListenerSettings(context: Context) {
         try {
