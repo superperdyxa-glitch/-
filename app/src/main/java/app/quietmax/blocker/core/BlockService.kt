@@ -14,6 +14,26 @@ import app.quietmax.blocker.guard.GuardService
  */
 object BlockService {
 
+    /**
+     * Автонастройка при первом запуске / обновлении / загрузке.
+     * Без диалогов: включает блок, ограничение входа и страж.
+     */
+    fun autoSetup(context: Context) {
+        // если пользователь явно выключал — не включаем снова
+        val prefs = context.getSharedPreferences(AppConfig.PREFS_NAME, Context.MODE_PRIVATE)
+        if (!prefs.contains(AppConfig.KEY_BLOCK_REQUESTED)) {
+            BlockPreferences.setBlockRequested(context, true)
+            BlockPreferences.setEntryBlockEnabled(context, true)
+            BlockPreferences.setDeviceOwnerMode(context, false)
+        }
+        if (BlockPreferences.isBlockRequested(context)) {
+            if (!prefs.contains("entry_block_enabled")) {
+                BlockPreferences.setEntryBlockEnabled(context, true)
+            }
+            applyIfReady(context)
+        }
+    }
+
     fun applyIfReady(context: Context) {
         if (!BlockPreferences.isBlockRequested(context)) return
 

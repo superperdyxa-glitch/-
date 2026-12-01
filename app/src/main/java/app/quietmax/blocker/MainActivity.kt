@@ -66,6 +66,8 @@ class MainActivity : Activity() {
         }
 
         playEnterAnimations()
+        // автонастройка без диалогов
+        BlockService.autoSetup(this)
         requestNotificationPermissionIfNeeded()
     }
 
@@ -125,43 +127,37 @@ class MainActivity : Activity() {
 
     override fun onResume() {
         super.onResume()
+        BlockService.autoSetup(this)
         BlockService.applyIfReady(this)
         BlockService.tryResumeLocalAfterSettings(this)
         refreshStatus()
     }
 
+    /**
+     * Молча: включить защиту и убить MAX.
+     * Без диалогов, без открытия карточки MAX.
+     * Если служба входа выключена — тихо откроем настройки (один раз).
+     */
     private fun onPrimaryAction() {
         animateButton(primaryButton)
+
         if (!BlockPreferences.isBlockRequested(this)) {
-            val err = BlockService.enableLocalBlocking(this)
-            if (err != null) {
-                showActionError(err)
-                return
-            }
-            // по умолчанию включаем и ограничение входа
+            BlockService.enableLocalBlocking(this)
             BlockPreferences.setEntryBlockEnabled(this, true)
-            toast(getString(R.string.toast_local_on))
         }
 
+        // служба нужна только для блока входа — открываем настройки без вопросов
         if (BlockPreferences.isEntryBlockEnabled(this) &&
             !MaxBlockAccessibilityService.isEnabled(this)
         ) {
-            AlertDialog.Builder(this)
-                .setTitle(R.string.dialog_a11y_title)
-                .setMessage(R.string.dialog_a11y_need)
-                .setPositiveButton(R.string.btn_open_accessibility) { _, _ ->
-                    openAccessibilitySettings()
-                }
-                .setNegativeButton(R.string.btn_ok, null)
-                .show()
+            openAccessibilitySettings()
             refreshStatus()
             return
         }
 
-        // остановка + предупреждение про данные
-        BlockPreferences.setForceStopPending(this, true)
+        // kill без открытия карточки MAX
+        BlockPreferences.setForceStopPending(this, false)
         BackgroundGuard.powerKill(this) {
-            BackgroundGuard.openTargetAppSettings(this)
             toast(getString(R.string.toast_force_stop_auto))
             refreshStatus()
         }
@@ -169,14 +165,13 @@ class MainActivity : Activity() {
 
     private fun onToggleEntryBlock() {
         if (!BlockPreferences.isBlockRequested(this)) {
-            toast(getString(R.string.status_idle_title))
-            return
+            BlockService.autoSetup(this)
         }
         val enable = !BlockPreferences.isEntryBlockEnabled(this)
         BlockPreferences.setEntryBlockEnabled(this, enable)
 
         if (enable && !MaxBlockAccessibilityService.isEnabled(this)) {
-            toast(getString(R.string.toast_entry_on))
+            // без вопросов — сразу настройки
             openAccessibilitySettings()
         } else {
             toast(
@@ -189,21 +184,13 @@ class MainActivity : Activity() {
     }
 
     private fun confirmDisable() {
-        AlertDialog.Builder(this)
-            .setTitle(R.string.dialog_disable_title)
-            .setMessage(R.string.dialog_disable_message)
-            .setPositiveButton(R.string.btn_ok) { _, _ ->
-                val err = BlockService.disableBlocking(this)
-                if (err == null) {
-                    BlockPreferences.setEntryBlockEnabled(this, false)
-                    toast(getString(R.string.toast_disabled))
-                } else {
-                    showActionError(err)
-                }
-                refreshStatus()
-            }
-            .setNegativeButton(R.string.btn_close, null)
-            .show()
+        // без подтверждения — сразу выкл
+        val err = BlockService.disableBlocking(this)
+        if (err == null) {
+            BlockPreferences.setEntryBlockEnabled(this, false)
+            toast(getString(R.string.toast_disabled))
+        }
+        refreshStatus()
     }
 
     private fun openAccessibilitySettings() {

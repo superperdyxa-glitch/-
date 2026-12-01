@@ -13,8 +13,8 @@ android {
         applicationId = "app.quietmax.blocker"
         minSdk = 26
         targetSdk = 35
-        versionCode = 10
-        versionName = "2.8-kotlin"
+        versionCode = 11
+        versionName = "2.9-kotlin"
     }
 
     buildTypes {

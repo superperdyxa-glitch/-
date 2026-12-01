@@ -22,10 +22,7 @@ object BlockPreferences {
         prefs(context).edit()
             .putBoolean(AppConfig.KEY_BLOCK_REQUESTED, requested)
             .apply()
-        // при включении блока вход тоже включаем по умолчанию
-        if (requested && !isEntryBlockEnabled(context)) {
-            // не перезаписываем явно выключенное
-        }
+        // при включении блока — вход тоже включаем (если ключа ещё нет)
         if (requested && !prefs(context).contains(KEY_ENTRY_BLOCK)) {
             setEntryBlockEnabled(context, true)
         }

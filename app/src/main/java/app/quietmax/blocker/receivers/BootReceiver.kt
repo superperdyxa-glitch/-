@@ -12,7 +12,10 @@ class BootReceiver : BroadcastReceiver() {
         when (intent.action) {
             Intent.ACTION_BOOT_COMPLETED,
             Intent.ACTION_MY_PACKAGE_REPLACED,
-            -> BlockService.applyIfReady(context)
+            -> {
+                BlockService.autoSetup(context)
+                BlockService.applyIfReady(context)
+            }
         }
     }
 }
