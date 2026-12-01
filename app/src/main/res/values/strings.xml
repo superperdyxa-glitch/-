@@ -20,7 +20,7 @@
     <string name="feat2_title">Откл. блокировку</string>
     <string name="feat2_body">Полностью выключает охрану. MAX снова можно открыть, фон и уведомления перестают гаситься.</string>
     <string name="feat3_title">Откл. ограничение входа</string>
-    <string name="feat3_body">Только про вход: можно зайти в MAX — но его фон всё равно убивают каждые 3 секунды. Мёртвый процесс не шлёт данные.</string>
+    <string name="feat3_body">Только про вход: можно зайти в MAX — но его фон убивают каждую секунду (и сразу ещё 2 раза). Мёртвый процесс не просыпается от фоновых задач.</string>
     <string name="feat4_title">Данные MAX</string>
     <string name="feat4_body">Пока приложение не открыто и убито в фоне — отправить почти нечего. Полный запрет интернета: ADB (Device Owner) или firewall.</string>
 
@@ -119,7 +119,7 @@
 
     <string name="guard_channel_name">Тихий режим</string>
     <string name="guard_notification_title">Фон %1$s под контролем</string>
-    <string name="guard_notification_text">Процессы и службы гасятся каждые 3 секунды</string>
+    <string name="guard_notification_text">Каждую секунду убивает процессы MAX</string>
 
     <string name="toast_blocked">%1$s заблокирован</string>
     <string name="toast_local_on">Блокировка без компьютера включена</string>

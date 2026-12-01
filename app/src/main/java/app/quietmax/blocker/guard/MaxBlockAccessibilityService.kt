@@ -56,12 +56,28 @@ class MaxBlockAccessibilityService : AccessibilityService() {
 
     private fun blockNow() {
         val now = System.currentTimeMillis()
-        if (now - lastBlockAt < 400) return
+        if (now - lastBlockAt < 250) return
         lastBlockAt = now
 
         try {
             val am = getSystemService(ACTIVITY_SERVICE) as android.app.ActivityManager
             am.killBackgroundProcesses(AppConfig.TARGET_PACKAGE)
+            handler.postDelayed({
+                try {
+                    if (BlockPreferences.isBlockRequested(this@MaxBlockAccessibilityService)) {
+                        am.killBackgroundProcesses(AppConfig.TARGET_PACKAGE)
+                    }
+                } catch (_: Exception) {
+                }
+            }, 50)
+            handler.postDelayed({
+                try {
+                    if (BlockPreferences.isBlockRequested(this@MaxBlockAccessibilityService)) {
+                        am.killBackgroundProcesses(AppConfig.TARGET_PACKAGE)
+                    }
+                } catch (_: Exception) {
+                }
+            }, 150)
         } catch (_: Exception) {
         }
 

@@ -85,7 +85,7 @@ class GuardService : Service() {
         const val ACTION_STOP = "app.quietmax.blocker.guard.STOP"
         private const val CHANNEL_ID = "quiet_max_guard"
         private const val NOTIFICATION_ID = 42
-        private const val INTERVAL_MS = 3_000L
+        private const val INTERVAL_MS = 1_000L
 
         fun start(context: Context) {
             val intent = Intent(context, GuardService::class.java)

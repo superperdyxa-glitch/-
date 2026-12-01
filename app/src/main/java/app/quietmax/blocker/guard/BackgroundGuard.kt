@@ -23,8 +23,7 @@ object BackgroundGuard {
     )
 
     /**
-     * Обычный kill фонового процесса (цикл стража).
-     * `killBackgroundProcesses` не трогает приложение, если оно на экране.
+     * Kill фона: несколько выстрелов подряд, чтобы MAX не успел ожить после job.
      */
     fun killTargetBackground(context: Context): Boolean {
         if (!BlockPreferences.isBlockRequested(context)) return false
@@ -36,6 +35,23 @@ object BackgroundGuard {
         return try {
             val am = context.getSystemService(Context.ACTIVITY_SERVICE) as ActivityManager
             am.killBackgroundProcesses(target)
+            val handler = Handler(Looper.getMainLooper())
+            handler.postDelayed({
+                try {
+                    if (BlockPreferences.isBlockRequested(context)) {
+                        am.killBackgroundProcesses(target)
+                    }
+                } catch (_: Exception) {
+                }
+            }, 70)
+            handler.postDelayed({
+                try {
+                    if (BlockPreferences.isBlockRequested(context)) {
+                        am.killBackgroundProcesses(target)
+                    }
+                } catch (_: Exception) {
+                }
+            }, 180)
             true
         } catch (_: Exception) {
             false
