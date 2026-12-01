@@ -1,0 +1,69 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Тихий режим</string>
+    <string name="admin_description">Позволяет системе приостанавливать пакет MAX и запрещать все его процессы, службы, задания и уведомления.</string>
+
+    <string name="header_eyebrow">ТИХИЙ РЕЖИМ  /  ANDROID</string>
+    <string name="header_title">Фон %1$s заблокирован\nсам.</string>
+    <string name="header_subtitle">Приложение само гасит фоновые процессы мессенджера: запуск, службы, фон, уведомления. Другие приложения не трогает.</string>
+
+    <string name="status_section_label">СТАТУС ЗАЩИТЫ</string>
+    <string name="row_device_owner">Device Owner</string>
+    <string name="row_package">Пакет MAX</string>
+    <string name="row_process">Фоновая активность</string>
+
+    <string name="status_active_eyebrow">ЗАЩИТА АКТИВНА</string>
+    <string name="status_active_title">%1$s остановлен</string>
+    <string name="status_active_detail">Пакет отключён системой. Его процессы, фоновые задачи и уведомления заблокированы.</string>
+
+    <string name="status_waiting_eyebrow">ЗАЩИТА НА ДЕЖУРСТВЕ</string>
+    <string name="status_waiting_title">Ждём установку %1$s</string>
+    <string name="status_waiting_detail">Как только пакет %1$s появится на устройстве, система сразу приостановит его.</string>
+
+    <string name="status_ready_eyebrow">ГОТОВ К РАБОТЕ</string>
+    <string name="status_ready_title">Можно блокировать</string>
+    <string name="status_ready_detail">Device Owner настроен. Включите запрет, чтобы остановить весь пакет %1$s.</string>
+
+    <string name="status_owner_missing_eyebrow">ТРЕБУЕТСЯ DEVICE OWNER</string>
+    <string name="status_owner_missing_title">Настройка не завершена</string>
+    <string name="status_owner_missing_detail">Выполните ADB-команду, затем снова нажмите кнопку блокировки.</string>
+
+    <string name="status_needs_setup_eyebrow">НУЖНА ОДНОКРАТНАЯ НАСТРОЙКА</string>
+    <string name="status_needs_setup_title">Назначьте Device Owner</string>
+    <string name="status_needs_setup_detail">Это системное разрешение нужно для остановки всех процессов другого приложения.</string>
+
+    <string name="value_assigned">Назначен</string>
+    <string name="value_not_assigned">Не назначен</string>
+    <string name="value_installed">Установлен</string>
+    <string name="value_not_found">Не найден</string>
+    <string name="value_blocked">Заблокирована</string>
+    <string name="value_will_block">Будет заблокирована</string>
+    <string name="value_unrestricted">Не ограничена</string>
+
+    <string name="btn_check_protection">Проверить защиту</string>
+    <string name="btn_block">Заблокировать %1$s</string>
+    <string name="btn_continue_setup">Продолжить настройку</string>
+    <string name="btn_setup_and_block">Настроить и блокировать</string>
+    <string name="btn_unblock">Снять блокировку</string>
+    <string name="btn_open_instruction">Открыть инструкцию</string>
+    <string name="btn_copy_adb">Скопировать команду ADB</string>
+    <string name="btn_copy_command">Скопировать команду</string>
+    <string name="btn_close">Закрыть</string>
+    <string name="btn_ok">Понятно</string>
+
+    <string name="how_it_works_label">КАК ЭТО РАБОТАЕТ</string>
+    <string name="how_it_works_body">Android сам удерживает запрет — приложению не нужно постоянно висеть в памяти. После перезагрузки или переустановки блокировка применяется снова.</string>
+    <string name="how_it_works_note">Для полной блокировки нужен режим владельца устройства. Настройка выполняется один раз через ADB. Без него обычное Android-приложение не может останавливать чужие фоновые процессы.</string>
+    <string name="footer_local">Работает локально · без доступа в интернет\nЦель: %1$s</string>
+
+    <string name="dialog_adb_title">Однократная настройка ADB</string>
+    <string name="dialog_adb_message">1. Включите «Отладку по USB» в настройках разработчика.\n\n2. Подключите телефон к компьютеру и установите этот APK.\n\n3. На устройстве не должно быть добавленных аккаунтов; на части моделей настройка доступна только после сброса.\n\n4. Выполните на компьютере:\n\nadb shell dpm set-device-owner app.quietmax.blocker/.admin.MaxBlockAdminReceiver\n\n5. Вернитесь в приложение и нажмите «Заблокировать».</string>
+    <string name="dialog_error_title">Не удалось изменить защиту</string>
+    <string name="dialog_error_fallback">Повторите попытку после проверки Device Owner.</string>
+
+    <string name="toast_blocked">%1$s заблокирован</string>
+    <string name="toast_unblocked">Блокировка снята</string>
+    <string name="toast_status_checked">Состояние защиты проверено</string>
+    <string name="toast_command_copied">Команда скопирована</string>
+    <string name="toast_clipboard_unavailable">Буфер обмена недоступен</string>
+</resources>

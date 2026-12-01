@@ -1,0 +1,20 @@
+# Gradle
+.gradle/
+build/
+!gradle/wrapper/gradle-wrapper.jar
+
+# Android Studio / local
+local.properties
+*.iml
+.idea/
+.kotlin/
+captures/
+.externalNativeBuild/
+.cxx/
+
+# APK (обычно не коммитим; debug можно по желанию)
+# *.apk
+
+# OS
+.DS_Store
+Thumbs.db

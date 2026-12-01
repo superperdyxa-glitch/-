@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="cyan">#22d3ee</color>
+    <color name="ink">#050810</color>
+    <color name="mint">#34d399</color>
+    <color name="amber">#fbbf24</color>
+    <color name="panel">#0c1220</color>
+    <color name="text_primary">#edf4ff</color>
+    <color name="muted">#a0afc6</color>
+</resources>
