@@ -6,7 +6,7 @@ import android.content.Intent
 import app.quietmax.blocker.config.AppConfig
 import app.quietmax.blocker.core.BlockService
 
-/** Если цель установилась/обновилась — сразу блокирует (при включённом флаге). */
+/** Если цель установилась/обновилась — сразу включаем блок (если просили). */
 class PackageReceiver : BroadcastReceiver() {
 
     override fun onReceive(context: Context, intent: Intent) {

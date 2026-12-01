@@ -5,7 +5,7 @@ import android.content.Context
 import android.content.Intent
 import app.quietmax.blocker.core.BlockService
 
-/** После загрузки или обновления APK — повторяет блокировку. */
+/** После загрузки / обновления — восстанавливает блок (DO или режим без компа). */
 class BootReceiver : BroadcastReceiver() {
 
     override fun onReceive(context: Context, intent: Intent) {

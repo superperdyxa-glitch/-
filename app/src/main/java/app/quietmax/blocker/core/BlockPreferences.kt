@@ -3,17 +3,34 @@ package app.quietmax.blocker.core
 import android.content.Context
 import app.quietmax.blocker.config.AppConfig
 
-/** Локальное состояние: хочет ли пользователь блокировку. */
+/**
+ * Локальное состояние:
+ * - requested — пользователь хочет блокировку
+ * - deviceOwnerMode — «полный» режим через ADB (иначе — работа без компьютера)
+ */
 object BlockPreferences {
 
+    private const val KEY_DEVICE_OWNER_MODE = "device_owner_mode"
+
     fun isBlockRequested(context: Context): Boolean =
-        context.getSharedPreferences(AppConfig.PREFS_NAME, Context.MODE_PRIVATE)
-            .getBoolean(AppConfig.KEY_BLOCK_REQUESTED, false)
+        prefs(context).getBoolean(AppConfig.KEY_BLOCK_REQUESTED, false)
 
     fun setBlockRequested(context: Context, requested: Boolean) {
-        context.getSharedPreferences(AppConfig.PREFS_NAME, Context.MODE_PRIVATE)
-            .edit()
+        prefs(context).edit()
             .putBoolean(AppConfig.KEY_BLOCK_REQUESTED, requested)
             .apply()
     }
+
+    /** true = режим Device Owner (ADB); false = режим без компьютера. */
+    fun isDeviceOwnerMode(context: Context): Boolean =
+        prefs(context).getBoolean(KEY_DEVICE_OWNER_MODE, false)
+
+    fun setDeviceOwnerMode(context: Context, enabled: Boolean) {
+        prefs(context).edit()
+            .putBoolean(KEY_DEVICE_OWNER_MODE, enabled)
+            .apply()
+    }
+
+    private fun prefs(context: Context) =
+        context.getSharedPreferences(AppConfig.PREFS_NAME, Context.MODE_PRIVATE)
 }
