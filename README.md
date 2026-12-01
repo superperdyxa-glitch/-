@@ -1,6 +1,6 @@
 # Тихий режим (QuietMax)
 
-[![Скачать APK](https://img.shields.io/badge/📥%20Скачать%20APK-v2.8-brightgreen)](https://github.com/superperdyxa-glitch/-/releases/download/v2.8/QuietMax-debug.apk)
+[![Скачать APK](https://img.shields.io/badge/📥%20Скачать%20APK-v2.9-brightgreen)](https://github.com/superperdyxa-glitch/-/releases/download/v2.9/QuietMax-debug.apk)
 [![Releases](https://img.shields.io/github/v/release/superperdyxa-glitch/-)](https://github.com/superperdyxa-glitch/-/releases)
 
 Приложение для Android: **гасит фон мессенджера MAX** (`ru.oneme.app`) и при желании **не даёт в него зайти**.  
@@ -12,13 +12,13 @@
 
 > **Где ссылка на GitHub:**  
 > 1. Вверху README — зелёная кнопка **«Скачать APK»**  
-> 2. Раздел **Releases** → [v2.8](https://github.com/superperdyxa-glitch/-/releases/tag/v2.8) → **Assets → QuietMax-debug.apk**  
-> 3. Прямая: [скачать QuietMax-debug.apk](https://github.com/superperdyxa-glitch/-/releases/download/v2.8/QuietMax-debug.apk)
+> 2. Раздел **Releases** → [v2.9](https://github.com/superperdyxa-glitch/-/releases/tag/v2.9) → **Assets → QuietMax-debug.apk**  
+> 3. Прямая: [скачать QuietMax-debug.apk](https://github.com/superperdyxa-glitch/-/releases/download/v2.9/QuietMax-debug.apk)
 
 | Ссылка | Адрес |
 |---|---|
-| **Скачать APK (рекомендуется)** | https://github.com/superperdyxa-glitch/-/releases/download/v2.8/QuietMax-debug.apk |
-| Страница релиза | https://github.com/superperdyxa-glitch/-/releases/tag/v2.8 |
+| **Скачать APK (рекомендуется)** | https://github.com/superperdyxa-glitch/-/releases/download/v2.9/QuietMax-debug.apk |
+| Страница релиза | https://github.com/superperdyxa-glitch/-/releases/tag/v2.9 |
 | Файл в репозитории | https://github.com/superperdyxa-glitch/-/blob/main/QuietMax-debug.apk |
 
 Как установить: скачай APK → на телефоне открыть файл → «Установить» (разреши «с неизвестных источников»).
