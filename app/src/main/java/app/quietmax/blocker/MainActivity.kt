@@ -60,19 +60,7 @@ class MainActivity : Activity() {
         copyAdb.setText(R.string.btn_open_instruction_no_pc)
         copyAdb.setOnClickListener { showNoPcInstructionDialog() }
 
-        findViewById<Button>(R.id.power_kill_button).setOnClickListener {
-            BackgroundGuard.powerKill(this) { result ->
-                AlertDialog.Builder(this)
-                    .setTitle(R.string.dialog_power_kill_title)
-                    .setMessage(result.note)
-                    .setPositiveButton(R.string.btn_open_target_settings) { _, _ ->
-                        BackgroundGuard.openTargetAppSettings(this)
-                    }
-                    .setNegativeButton(R.string.btn_ok, null)
-                    .show()
-                refreshStatus()
-            }
-        }
+        findViewById<Button>(R.id.power_kill_button).setOnClickListener { onPowerKill() }
 
         findViewById<Button>(R.id.open_target_settings_button).setOnClickListener {
             BackgroundGuard.openTargetAppSettings(this)
@@ -83,6 +71,36 @@ class MainActivity : Activity() {
         }
 
         requestNotificationPermissionIfNeeded()
+    }
+
+    /**
+     * Остановка фона одной кнопкой: kill + служба доступности
+     * сама жмёт «Принудительно остановить» — руками в настройки не ходить.
+     */
+    private fun onPowerKill() {
+        if (!MaxBlockAccessibilityService.isEnabled(this)) {
+            AlertDialog.Builder(this)
+                .setTitle(R.string.dialog_power_kill_title)
+                .setMessage(R.string.dialog_need_a11y_for_force_stop)
+                .setPositiveButton(R.string.btn_open_accessibility) { _, _ ->
+                    openAccessibilitySettings()
+                }
+                .setNegativeButton(R.string.btn_ok, null)
+                .show()
+            return
+        }
+
+        // просим accessibility авто-нажать Force stop, когда откроется карточка MAX
+        BlockPreferences.setForceStopPending(this, true)
+
+        BackgroundGuard.powerKill(this) { result ->
+            // открываем карточку MAX — служба сама нажмёт «Принудительно остановить»
+            BackgroundGuard.openTargetAppSettings(this)
+            toast(getString(R.string.toast_force_stop_auto))
+            refreshStatus()
+            @Suppress("UNUSED_VARIABLE")
+            val note = result.note
+        }
     }
 
     private fun openAccessibilitySettings() {

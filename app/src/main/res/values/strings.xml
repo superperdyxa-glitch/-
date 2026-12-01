@@ -70,6 +70,8 @@
     <string name="btn_ok">Понятно</string>
     <string name="btn_open_notify_settings">Включить гашение уведомлений</string>
     <string name="dialog_power_kill_title">Фон MAX</string>
+    <string name="dialog_need_a11y_for_force_stop">Чтобы останавливать фон одной кнопкой (без ручных настроек), один раз включите службу доступности «Тихий режим».\n\nПосле этого кнопка сама нажмёт «Принудительно остановить» и вернёт вас домой.</string>
+    <string name="toast_force_stop_auto">Останавливаю фон MAX…</string>
 
     <string name="how_it_works_label">КАК ЭТО РАБОТАЕТ</string>
     <string name="how_it_works_body">Без компьютера: приложение само убивает процессы и службы MAX, когда мессенджер уходит в фон (каждые 3 секунды). Уведомления гасит слушатель. Статистика использования не нужна, ADB не нужен.</string>

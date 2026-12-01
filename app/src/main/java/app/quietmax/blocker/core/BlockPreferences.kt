@@ -11,6 +11,7 @@ import app.quietmax.blocker.config.AppConfig
 object BlockPreferences {
 
     private const val KEY_DEVICE_OWNER_MODE = "device_owner_mode"
+    private const val KEY_FORCE_STOP_PENDING = "force_stop_pending"
 
     fun isBlockRequested(context: Context): Boolean =
         prefs(context).getBoolean(AppConfig.KEY_BLOCK_REQUESTED, false)
@@ -18,6 +19,16 @@ object BlockPreferences {
     fun setBlockRequested(context: Context, requested: Boolean) {
         prefs(context).edit()
             .putBoolean(AppConfig.KEY_BLOCK_REQUESTED, requested)
+            .apply()
+    }
+
+    /** true = ждём, пока accessibility сам нажмёт Force stop в настройках MAX. */
+    fun isForceStopPending(context: Context): Boolean =
+        prefs(context).getBoolean(KEY_FORCE_STOP_PENDING, false)
+
+    fun setForceStopPending(context: Context, pending: Boolean) {
+        prefs(context).edit()
+            .putBoolean(KEY_FORCE_STOP_PENDING, pending)
             .apply()
     }
 
