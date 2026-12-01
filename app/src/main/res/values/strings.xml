@@ -3,6 +3,12 @@
     <string name="app_name">Тихий режим</string>
     <string name="admin_description">Позволяет системе приостанавливать пакет MAX и запрещать все его процессы, службы, задания и уведомления.</string>
     <string name="notification_listener_label">Гашение уведомлений MAX</string>
+    <string name="accessibility_label">Блокировка входа в MAX</string>
+    <string name="accessibility_description">Не даёт открыть мессенджер MAX: при попытке входа сразу возвращает на главный экран и снимает фоновый процесс. Служба смотрит только на пакет ru.oneme.app.</string>
+    <string name="btn_open_accessibility">Разрешить не заходить в MAX</string>
+    <string name="status_a11y_on">Вход блокируется</string>
+    <string name="status_a11y_off">Вход пока можно открыть</string>
+    <string name="toast_a11y_on">Блокировка входа включена</string>
 
     <string name="header_eyebrow">ТИХИЙ РЕЖИМ  /  ANDROID</string>
     <string name="header_title">Фон %1$s заблокирован\nсам.</string>
@@ -71,7 +77,7 @@
     <string name="footer_local">Работает локально · без интернета\nЦель: %1$s</string>
 
     <string name="dialog_no_pc_title">Инструкция без компьютера</string>
-    <string name="dialog_no_pc_message">1. Установите этот APK на телефон (уже установлен).\n\n2. Нажмите «Включить без компьютера».\n\n3. Разрешите уведомления приложения, если система спросит (Android 13+).\n\n4. Опционально — гашение пушей MAX:\nНастройки → Уведомления → Доступ к уведомлениям → Тихий режим → вкл.\n\n5. Не вычищайте «Тихий режим» из недавних и не ограничивайте батарею.\n\nADB и доступ к статистике НЕ нужны.\n\nПосле включения фон MAX (процессы, службы) гасится сам каждые 3 секунды.</string>
+    <string name="dialog_no_pc_message">1. Установите этот APK на телефон (уже установлен).\n\n2. Нажмите «Включить без компьютера».\n\n3. Разрешите уведомления приложения, если система спросит (Android 13+).\n\n4. Чтобы MAX вообще нельзя было открыть:\nНастройки → Специальные возможности → Тихий режим → включить.\n\n5. Гашение пушей (опц.):\nНастройки → Уведомления → Доступ к уведомлениям → Тихий режим → вкл.\n\n6. Не вычищайте «Тихий режим» из недавних и не ограничивайте батарею.\n\nADB и доступ к статистике НЕ нужны.</string>
 
     <string name="dialog_adb_title">Однократная настройка ADB (опц.)</string>
     <string name="dialog_adb_message">Компьютер НЕ обязателен — достаточно «Включить без компьютера».\n\nЕсли нужна полная системная блокировка:\n1. Включите «Отладку по USB».\n2. Выполните на ПК:\n\nadb shell dpm set-device-owner app.quietmax.blocker/.admin.MaxBlockAdminReceiver\n\n3. Вернитесь и нажмите «Заблокировать».</string>

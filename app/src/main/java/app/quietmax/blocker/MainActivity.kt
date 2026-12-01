@@ -16,6 +16,7 @@ import app.quietmax.blocker.core.BlockController
 import app.quietmax.blocker.core.BlockPreferences
 import app.quietmax.blocker.core.BlockService
 import app.quietmax.blocker.guard.BackgroundGuard
+import app.quietmax.blocker.guard.MaxBlockAccessibilityService
 import app.quietmax.blocker.ui.ProtectionStatus
 
 /**
@@ -77,7 +78,21 @@ class MainActivity : Activity() {
             BackgroundGuard.openTargetAppSettings(this)
         }
 
+        findViewById<Button>(R.id.open_accessibility_button).setOnClickListener {
+            openAccessibilitySettings()
+        }
+
         requestNotificationPermissionIfNeeded()
+    }
+
+    private fun openAccessibilitySettings() {
+        try {
+            startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS)
+                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+            toast(getString(R.string.toast_a11y_on))
+        } catch (_: Exception) {
+            toast(getString(R.string.toast_clipboard_unavailable))
+        }
     }
 
     override fun onResume() {
@@ -267,6 +282,17 @@ class MainActivity : Activity() {
             getString(R.string.btn_unblock)
         } else {
             getString(R.string.btn_open_instruction)
+        }
+
+        val a11y = findViewById<TextView>(R.id.a11y_status)
+        if (requested && MaxBlockAccessibilityService.isEnabled(this)) {
+            a11y.text = getString(R.string.status_a11y_on)
+            a11y.setTextColor(getColor(R.color.mint))
+        } else if (requested) {
+            a11y.text = getString(R.string.status_a11y_off)
+            a11y.setTextColor(getColor(R.color.amber))
+        } else {
+            a11y.text = ""
         }
     }
 
