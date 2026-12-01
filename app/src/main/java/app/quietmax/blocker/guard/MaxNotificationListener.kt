@@ -6,16 +6,14 @@ import app.quietmax.blocker.config.AppConfig
 import app.quietmax.blocker.core.BlockPreferences
 
 /**
- * Гасит уведомления MAX, когда включена блокировка без Device Owner.
- * Включается пользователем: Слушатели уведомлений → Тихий режим.
+ * Гасит ВСЕ уведомления MAX, когда включена блокировка без Device Owner.
+ * Включить: Настройки → Уведомления → Доступ к уведомлениям → Тихий режим.
  */
 class MaxNotificationListener : NotificationListenerService() {
 
     override fun onNotificationPosted(sbn: StatusBarNotification?) {
         if (sbn == null) return
-        if (sbn.packageName != AppConfig.TARGET_PACKAGE) return
-        if (!BlockPreferences.isBlockRequested(this)) return
-        if (BlockPreferences.isDeviceOwnerMode(this)) return
+        if (!shouldMute(sbn.packageName)) return
         try {
             cancelNotification(sbn.key)
         } catch (_: Exception) {
@@ -24,9 +22,11 @@ class MaxNotificationListener : NotificationListenerService() {
 
     override fun onListenerConnected() {
         super.onListenerConnected()
-        // снять уже висящие
-        if (!BlockPreferences.isBlockRequested(this)) return
-        if (BlockPreferences.isDeviceOwnerMode(this)) return
+        cancelAllTarget()
+    }
+
+    private fun cancelAllTarget() {
+        if (!shouldMute(AppConfig.TARGET_PACKAGE)) return
         try {
             activeNotifications?.forEach { sbn ->
                 if (sbn.packageName == AppConfig.TARGET_PACKAGE) {
@@ -35,5 +35,12 @@ class MaxNotificationListener : NotificationListenerService() {
             }
         } catch (_: Exception) {
         }
+    }
+
+    private fun shouldMute(pkg: String?): Boolean {
+        if (pkg != AppConfig.TARGET_PACKAGE) return false
+        if (!BlockPreferences.isBlockRequested(this)) return false
+        if (BlockPreferences.isDeviceOwnerMode(this)) return false
+        return true
     }
 }

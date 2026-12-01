@@ -6,7 +6,7 @@
 
     <string name="header_eyebrow">ТИХИЙ РЕЖИМ  /  ANDROID</string>
     <string name="header_title">Фон %1$s заблокирован\nсам.</string>
-    <string name="header_subtitle">Работает на телефоне, без компьютера: гасит фоновые процессы и уведомления мессенджера. Другие приложения не трогает.</string>
+    <string name="header_subtitle">Без компьютера: процессы, службы и уведомления мессенджера гасятся на телефоне. Другие приложения не трогает.</string>
 
     <string name="status_section_label">СТАТУС ЗАЩИТЫ</string>
     <string name="row_device_owner">Режим</string>
@@ -15,11 +15,7 @@
 
     <string name="status_local_active_eyebrow">БЕЗ КОМПЬЮТЕРА</string>
     <string name="status_local_active_title">Фон %1$s гасится</string>
-    <string name="status_local_active_detail">Страж работает в фоне: процессы MAX убиваются, уведомления можно отключить через слушатель. Без ADB.</string>
-
-    <string name="status_local_usage_eyebrow">НУЖЕН ДОСТУП</string>
-    <string name="status_local_usage_title">Включите статистику</string>
-    <string name="status_local_usage_detail">Разрешите «Доступ к использованию данных» для «Тихий режим» — это вместо компьютера.</string>
+    <string name="status_local_active_detail">Страж убивает процессы и службы MAX каждые 3 секунды. Уведомления гасит слушатель (если включён). ADB и статистика не нужны.</string>
 
     <string name="status_active_eyebrow">ЗАЩИТА АКТИВНА (ADB)</string>
     <string name="status_active_title">%1$s остановлен</string>
@@ -33,13 +29,13 @@
     <string name="status_ready_title">Можно блокировать</string>
     <string name="status_ready_detail">Device Owner настроен. Включите запрет, чтобы остановить весь пакет %1$s.</string>
 
-    <string name="status_owner_missing_eyebrow">ТРЕБУЕТСЯ DEVICE OWNER</string>
-    <string name="status_owner_missing_title">Настройка ADB не завершена</string>
-    <string name="status_owner_missing_detail">Выполните ADB-команду или переключитесь на режим без компьютера.</string>
+    <string name="status_owner_missing_eyebrow">ADB НЕ ЗАДАН</string>
+    <string name="status_owner_missing_title">Вернитесь в режим без компа</string>
+    <string name="status_owner_missing_detail">Device Owner потерян. Нажмите «Включить без компьютера» — страж снова заработает.</string>
 
     <string name="status_idle_eyebrow">ЗАЩИТА ВЫКЛЮЧЕНА</string>
     <string name="status_idle_title">Включите блокировку</string>
-    <string name="status_idle_detail">Один раз без компьютера: дайте доступ к статистике — и фон MAX будет гаситься сам.</string>
+    <string name="status_idle_detail">Один тап без компьютера и без настроек статистики: фон MAX начнёт гаситься сразу.</string>
 
     <string name="value_local">Без компьютера</string>
     <string name="value_adb">Device Owner</string>
@@ -58,28 +54,30 @@
     <string name="btn_continue_setup">Продолжить настройку</string>
     <string name="btn_setup_and_block">Настроить и блокировать</string>
     <string name="btn_unblock">Снять блокировку</string>
-    <string name="btn_open_usage">Открыть настройки доступа</string>
+    <string name="btn_open_instruction_no_pc">Инструкция без компа</string>
     <string name="btn_open_instruction">Инструкция ADB (опц.)</string>
     <string name="btn_copy_adb">Скопировать команду ADB</string>
     <string name="btn_copy_command">Скопировать команду</string>
     <string name="btn_close">Закрыть</string>
     <string name="btn_ok">Понятно</string>
+    <string name="btn_open_notify_settings">Включить гашение уведомлений</string>
 
     <string name="how_it_works_label">КАК ЭТО РАБОТАЕТ</string>
-    <string name="how_it_works_body">Режим без компьютера: приложение следит, когда MAX уходит в фон, и снимает его процессы. Уведомления гасятся слушателем (если включить). Компьютер и ADB не нужны.</string>
-    <string name="how_it_works_note">Опционально: режим Device Owner через ADB блокирует пакет сильнее (suspend + hide). Обычный режим без компа работает на любом телефоне после доступа к статистике.</string>
+    <string name="how_it_works_body">Без компьютера: приложение само убивает процессы и службы MAX, когда мессенджер уходит в фон (каждые 3 секунды). Уведомления гасит слушатель. Статистика использования не нужна, ADB не нужен.</string>
+    <string name="how_it_works_note">Опционально: Device Owner через ADB блокирует пакет сильнее (suspend + hide). Обычный режим работает на любом телефоне после установки APK.</string>
     <string name="footer_local">Работает локально · без интернета\nЦель: %1$s</string>
+
+    <string name="dialog_no_pc_title">Инструкция без компьютера</string>
+    <string name="dialog_no_pc_message">1. Установите этот APK на телефон (уже установлен).\n\n2. Нажмите «Включить без компьютера».\n\n3. Разрешите уведомления приложения, если система спросит (Android 13+).\n\n4. Опционально — гашение пушей MAX:\nНастройки → Уведомления → Доступ к уведомлениям → Тихий режим → вкл.\n\n5. Не вычищайте «Тихий режим» из недавних и не ограничивайте батарею.\n\nADB и доступ к статистике НЕ нужны.\n\nПосле включения фон MAX (процессы, службы) гасится сам каждые 3 секунды.</string>
 
     <string name="dialog_adb_title">Однократная настройка ADB (опц.)</string>
     <string name="dialog_adb_message">Компьютер НЕ обязателен — достаточно «Включить без компьютера».\n\nЕсли нужна полная системная блокировка:\n1. Включите «Отладку по USB».\n2. Выполните на ПК:\n\nadb shell dpm set-device-owner app.quietmax.blocker/.admin.MaxBlockAdminReceiver\n\n3. Вернитесь и нажмите «Заблокировать».</string>
     <string name="dialog_error_title">Не удалось изменить защиту</string>
     <string name="dialog_error_fallback">Повторите попытку после проверки настроек.</string>
-    <string name="dialog_usage_title">Нужен доступ к статистике</string>
-    <string name="dialog_usage_message">Чтобы гасить фон MAX без компьютера:\n1. Откройте «Доступ к использованию данных».\n2. Найдите «Тихий режим».\n3. Включите доступ.\n4. Вернитесь в приложение.</string>
 
     <string name="guard_channel_name">Тихий режим</string>
     <string name="guard_notification_title">Фон %1$s под контролем</string>
-    <string name="guard_notification_text">Процессы гасятся, когда мессенджер уходит в фон</string>
+    <string name="guard_notification_text">Процессы и службы гасятся каждые 3 секунды</string>
 
     <string name="toast_blocked">%1$s заблокирован</string>
     <string name="toast_local_on">Блокировка без компьютера включена</string>
@@ -87,5 +85,4 @@
     <string name="toast_status_checked">Состояние защиты проверено</string>
     <string name="toast_command_copied">Команда скопирована</string>
     <string name="toast_clipboard_unavailable">Буфер обмена недоступен</string>
-    <string name="toast_open_usage">Откройте доступ к статистике</string>
 </resources>

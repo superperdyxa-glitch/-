@@ -15,13 +15,11 @@ import app.quietmax.blocker.config.AppConfig
 import app.quietmax.blocker.core.BlockController
 import app.quietmax.blocker.core.BlockPreferences
 import app.quietmax.blocker.core.BlockService
-import app.quietmax.blocker.core.UsageAccessRequiredException
-import app.quietmax.blocker.guard.BackgroundGuard
 import app.quietmax.blocker.ui.ProtectionStatus
 
 /**
- * Главный экран. По умолчанию — режим **без компьютера**.
- * Device Owner (ADB) — опционально, мощнее.
+ * Главный экран. Основной режим — **без компьютера**.
+ * Device Owner (ADB) — опционально.
  */
 class MainActivity : Activity() {
 
@@ -54,7 +52,11 @@ class MainActivity : Activity() {
 
         primaryButton.setOnClickListener { onPrimaryClick() }
         secondaryButton.setOnClickListener { onSecondaryClick() }
-        findViewById<Button>(R.id.copy_adb_button).setOnClickListener { copyAdbCommand() }
+
+        // кнопка инструкции без компа + ADB
+        val copyAdb = findViewById<Button>(R.id.copy_adb_button)
+        copyAdb.setText(R.string.btn_open_instruction_no_pc)
+        copyAdb.setOnClickListener { showNoPcInstructionDialog() }
 
         requestNotificationPermissionIfNeeded()
     }
@@ -67,33 +69,19 @@ class MainActivity : Activity() {
     }
 
     private fun onPrimaryClick() {
-        val controller = BlockController(this)
-        val status = currentStatus()
-
-        when (status) {
-            ProtectionStatus.LocalNeedsUsage -> {
-                AlertDialog.Builder(this)
-                    .setTitle(R.string.dialog_usage_title)
-                    .setMessage(R.string.dialog_usage_message)
-                    .setPositiveButton(R.string.btn_open_usage) { _, _ ->
-                        BackgroundGuard.openUsageAccessSettings(this)
-                    }
-                    .setNegativeButton(R.string.btn_close, null)
-                    .show()
-            }
-
-            ProtectionStatus.Idle -> {
+        when (currentStatus()) {
+            ProtectionStatus.Idle,
+            ProtectionStatus.OwnerMissing,
+            -> {
                 when (val err = BlockService.setBlock(this, block = true)) {
                     null -> {
-                        if (BlockPreferences.isDeviceOwnerMode(this)) {
-                            toast(getString(R.string.toast_blocked, AppConfig.TARGET_LABEL))
-                        } else {
-                            toast(getString(R.string.toast_local_on))
-                        }
-                    }
-                    is UsageAccessRequiredException -> {
-                        BackgroundGuard.openUsageAccessSettings(this)
-                        toast(getString(R.string.toast_open_usage))
+                        toast(
+                            if (BlockPreferences.isDeviceOwnerMode(this)) {
+                                getString(R.string.toast_blocked, AppConfig.TARGET_LABEL)
+                            } else {
+                                getString(R.string.toast_local_on)
+                            }
+                        )
                     }
                     else -> showActionError(err)
                 }
@@ -101,23 +89,10 @@ class MainActivity : Activity() {
             }
 
             ProtectionStatus.Ready -> {
-                // есть Device Owner — можно полный режим или локальный
+                // есть DO — можно полный режим; иначе локальный
                 val err = BlockService.enableDeviceOwnerBlocking(this)
                 if (err == null) {
                     toast(getString(R.string.toast_blocked, AppConfig.TARGET_LABEL))
-                } else {
-                    showActionError(err)
-                }
-                refreshStatus()
-            }
-
-            ProtectionStatus.OwnerMissing -> {
-                // пользователь в DO-режиме, но DO пропал — предложить локальный
-                val err = BlockService.enableLocalBlocking(this)
-                if (err == null) {
-                    toast(getString(R.string.toast_local_on))
-                } else if (err is UsageAccessRequiredException) {
-                    BackgroundGuard.openUsageAccessSettings(this)
                 } else {
                     showActionError(err)
                 }
@@ -133,10 +108,6 @@ class MainActivity : Activity() {
                 refreshStatus()
             }
         }
-
-        // неиспользуемая переменная — предупреждение
-        @Suppress("UNUSED_EXPRESSION")
-        controller
     }
 
     private fun onSecondaryClick() {
@@ -161,7 +132,6 @@ class MainActivity : Activity() {
             isBlockRequested = BlockPreferences.isBlockRequested(this),
             isTargetInstalled = controller.isTargetInstalled(),
             isTargetBlocked = controller.isTargetBlocked(),
-            hasUsageAccess = BackgroundGuard.isUsageAccessGranted(this),
         )
     }
 
@@ -172,16 +142,8 @@ class MainActivity : Activity() {
         val requested = BlockPreferences.isBlockRequested(this)
         val installed = controller.isTargetInstalled()
         val blocked = controller.isTargetBlocked()
-        val usage = BackgroundGuard.isUsageAccessGranted(this)
 
-        val status = ProtectionStatus.evaluate(
-            isDeviceOwner = isOwner,
-            isDeviceOwnerMode = doMode,
-            isBlockRequested = requested,
-            isTargetInstalled = installed,
-            isTargetBlocked = blocked,
-            hasUsageAccess = usage,
-        )
+        val status = currentStatus()
 
         when (status) {
             ProtectionStatus.LocalActive -> bindStatus(
@@ -191,15 +153,6 @@ class MainActivity : Activity() {
                 primary = getString(R.string.btn_check_protection),
                 eyebrowColor = getColor(R.color.mint),
                 titleColor = getColor(R.color.mint),
-            )
-
-            ProtectionStatus.LocalNeedsUsage -> bindStatus(
-                eyebrow = getString(R.string.status_local_usage_eyebrow),
-                title = getString(R.string.status_local_usage_title),
-                detail = getString(R.string.status_local_usage_detail),
-                primary = getString(R.string.btn_open_usage),
-                eyebrowColor = getColor(R.color.amber),
-                titleColor = getColor(R.color.amber),
             )
 
             ProtectionStatus.Active -> bindStatus(
@@ -259,7 +212,7 @@ class MainActivity : Activity() {
             getColor(
                 when {
                     doMode && isOwner -> R.color.mint
-                    requested && usage -> R.color.mint
+                    requested -> R.color.mint
                     doMode -> R.color.amber
                     else -> R.color.muted
                 }
@@ -277,16 +230,15 @@ class MainActivity : Activity() {
 
         processValue.text = when {
             blocked -> getString(R.string.value_blocked)
-            requested && usage && !doMode -> getString(R.string.value_killed)
+            requested && !doMode -> getString(R.string.value_killed)
             requested && !installed -> getString(R.string.value_will_block)
-            !requested -> getString(R.string.value_unrestricted)
             else -> getString(R.string.value_unrestricted)
         }
         processValue.setTextColor(
             getColor(
                 when {
                     blocked -> R.color.mint
-                    requested && usage && !doMode -> R.color.mint
+                    requested && !doMode -> R.color.mint
                     else -> R.color.muted
                 }
             )
@@ -315,6 +267,19 @@ class MainActivity : Activity() {
         primaryButton.text = primary
     }
 
+    /** Инструкция — как работать без компьютера. */
+    private fun showNoPcInstructionDialog() {
+        AlertDialog.Builder(this)
+            .setTitle(R.string.dialog_no_pc_title)
+            .setMessage(R.string.dialog_no_pc_message)
+            .setPositiveButton(R.string.btn_open_notify_settings) { _, _ ->
+                openNotificationListenerSettings()
+            }
+            .setNeutralButton(R.string.btn_ok, null)
+            .setNegativeButton(R.string.btn_copy_adb) { _, _ -> copyAdbCommand() }
+            .show()
+    }
+
     private fun showAdbInstructionDialog() {
         AlertDialog.Builder(this)
             .setTitle(R.string.dialog_adb_title)
@@ -322,6 +287,15 @@ class MainActivity : Activity() {
             .setPositiveButton(R.string.btn_copy_command) { _, _ -> copyAdbCommand() }
             .setNegativeButton(R.string.btn_close, null)
             .show()
+    }
+
+    private fun openNotificationListenerSettings() {
+        try {
+            startActivity(Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS)
+                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+        } catch (_: Exception) {
+            toast(getString(R.string.toast_clipboard_unavailable))
+        }
     }
 
     private fun showActionError(error: Throwable) {
@@ -352,13 +326,6 @@ class MainActivity : Activity() {
                 requestPermissions(arrayOf("android.permission.POST_NOTIFICATIONS"), 1001)
             }
         }
-    }
-
-    /** Открывает экран слушателя уведомлений (опционально, для гашения пушей). */
-    @Suppress("unused")
-    private fun openNotificationListenerSettings() {
-        startActivity(Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS)
-            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
     }
 
     private fun toast(message: String) {

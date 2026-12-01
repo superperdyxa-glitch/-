@@ -15,7 +15,7 @@ import app.quietmax.blocker.core.BlockPreferences
 
 /**
  * Фоновый страж без Device Owner:
- * периодически гасит фоновые процессы MAX, пока включена блокировка.
+ * каждые [INTERVAL_MS] гасит фоновые процессы MAX (и всё, что можно без ADB).
  */
 class GuardService : Service() {
 
@@ -28,7 +28,7 @@ class GuardService : Service() {
                 stopSelf()
                 return
             }
-            BackgroundGuard.killTargetIfInBackground(this@GuardService)
+            BackgroundGuard.killTargetBackground(this@GuardService)
             handler.postDelayed(this, INTERVAL_MS)
         }
     }
@@ -42,11 +42,9 @@ class GuardService : Service() {
     }
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
-        when (intent?.action) {
-            ACTION_STOP -> {
-                stopSelf()
-                return START_NOT_STICKY
-            }
+        if (intent?.action == ACTION_STOP) {
+            stopSelf()
+            return START_NOT_STICKY
         }
         handler.removeCallbacks(tick)
         handler.post(tick)
@@ -87,7 +85,7 @@ class GuardService : Service() {
         const val ACTION_STOP = "app.quietmax.blocker.guard.STOP"
         private const val CHANNEL_ID = "quiet_max_guard"
         private const val NOTIFICATION_ID = 42
-        private const val INTERVAL_MS = 5_000L
+        private const val INTERVAL_MS = 3_000L
 
         fun start(context: Context) {
             val intent = Intent(context, GuardService::class.java)
@@ -105,15 +103,6 @@ class GuardService : Service() {
             } catch (_: Exception) {
                 context.stopService(Intent(context, GuardService::class.java))
             }
-        }
-
-        fun isRunning(context: Context): Boolean {
-            val am = context.getSystemService(Context.ACTIVITY_SERVICE) as android.app.ActivityManager
-            @Suppress("DEPRECATION")
-            for (info in am.getRunningServices(50)) {
-                if (info.service.className == GuardService::class.java.name) return true
-            }
-            return false
         }
     }
 }

@@ -8,13 +8,12 @@ import app.quietmax.blocker.guard.GuardService
 /**
  * Общий вход для кнопок и receiver'ов.
  *
- * Два режима:
- * 1) **Без компьютера** (по умолчанию) — фоновый страж + kill фона цели + гашение уведомлений.
- * 2) **Device Owner (ADB)** — системная блокировка suspend/hide (мощнее).
+ * **Основной режим — без компьютера:** убивает фон MAX (процессы/службы)
+ * и не требует ADB, Usage Stats и прочего.
+ * Device Owner (ADB) — опционально, сильнее.
  */
 object BlockService {
 
-    /** Повторная проверка/применение (для boot / package / resume). */
     fun applyIfReady(context: Context) {
         if (!BlockPreferences.isBlockRequested(context)) return
 
@@ -30,17 +29,13 @@ object BlockService {
         }
 
         // режим без компьютера
-        if (!BlockPreferences.isDeviceOwnerMode(context)) {
-            if (BackgroundGuard.isUsageAccessGranted(context)) {
-                GuardService.start(context)
-            }
-            BackgroundGuard.killTargetIfInBackground(context)
-        }
+        GuardService.start(context)
+        BackgroundGuard.killTargetBackground(context)
     }
 
     /**
-     * Включить блокировку **без компьютера**.
-     * @return null — ок; иначе — исключение (например, нет Usage Access)
+     * Включить блокировку **без компьютера** — без статистики использования.
+     * @return null — ок; иначе исключение
      */
     fun enableLocalBlocking(context: Context): Throwable? {
         return try {
@@ -50,20 +45,16 @@ object BlockService {
                     "Установите мессенджер ${AppConfig.TARGET_LABEL}, затем повторите."
                 )
             }
-            if (!BackgroundGuard.isUsageAccessGranted(context)) {
-                return UsageAccessRequiredException()
-            }
             BlockPreferences.setDeviceOwnerMode(context, false)
             BlockPreferences.setBlockRequested(context, true)
             GuardService.start(context)
-            BackgroundGuard.killTargetIfInBackground(context)
+            BackgroundGuard.killTargetBackground(context)
             null
         } catch (t: Throwable) {
             t
         }
     }
 
-    /** Включить **Device Owner**-режим (после ADB). */
     fun enableDeviceOwnerBlocking(context: Context): Throwable? {
         return try {
             val controller = BlockController(context)
@@ -115,17 +106,9 @@ object BlockService {
         enableDeviceOwnerBlocking(context)
     }
 
-    /** Пользователь открыл экран usage-access и вернулся. */
     fun tryResumeLocalAfterSettings(context: Context) {
         if (!BlockPreferences.isBlockRequested(context)) return
         if (BlockPreferences.isDeviceOwnerMode(context)) return
-        if (BackgroundGuard.isUsageAccessGranted(context)) {
-            GuardService.start(context)
-        }
+        GuardService.start(context)
     }
 }
-
-/** Нужен доступ «Использование данных» — без компа, в настройках телефона. */
-class UsageAccessRequiredException : RuntimeException(
-    "Нужен доступ к статистике использования: Настройки → Доступ к использованию данных → Тихий режим."
-)

@@ -1,4 +1,4 @@
-plugins {
+﻿plugins {
     id("com.android.application")
     id("org.jetbrains.kotlin.android")
 }
@@ -6,15 +6,15 @@ plugins {
 android {
     namespace = "app.quietmax.blocker"
     compileSdk = 35
-    // Уже скачан в temp — не даём Gradle тянуть другие версии
+    // РЈР¶Рµ СЃРєР°С‡Р°РЅ РІ temp вЂ” РЅРµ РґР°С‘Рј Gradle С‚СЏРЅСѓС‚СЊ РґСЂСѓРіРёРµ РІРµСЂСЃРёРё
     buildToolsVersion = "35.0.1"
 
     defaultConfig {
         applicationId = "app.quietmax.blocker"
         minSdk = 26
         targetSdk = 35
-        versionCode = 2
-        versionName = "2.0-kotlin"
+        versionCode = 3
+        versionName = "2.1-kotlin"
     }
 
     buildTypes {
@@ -34,5 +34,6 @@ android {
 }
 
 dependencies {
-    // Только platform — приложение без сторонних библиотек
+    // РўРѕР»СЊРєРѕ platform вЂ” РїСЂРёР»РѕР¶РµРЅРёРµ Р±РµР· СЃС‚РѕСЂРѕРЅРЅРёС… Р±РёР±Р»РёРѕС‚РµРє
 }
+
