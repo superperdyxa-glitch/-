@@ -65,7 +65,62 @@ class MainActivity : Activity() {
             showNoPcInstructionDialog()
         }
 
+        playEnterAnimations()
         requestNotificationPermissionIfNeeded()
+    }
+
+    /** Плавное появление блоков интерфейса. */
+    private fun playEnterAnimations() {
+        val hero = findViewById<android.view.View>(R.id.hero_block)
+        val card = findViewById<android.view.View>(R.id.status_card)
+        val actions = findViewById<android.view.View>(R.id.actions_block)
+        val features = findViewById<android.view.View>(R.id.features_block)
+
+        hero.startAnimation(android.view.animation.AnimationUtils.loadAnimation(this, R.anim.fade_slide_up))
+        card.postDelayed({
+            card.startAnimation(
+                android.view.animation.AnimationUtils.loadAnimation(this, R.anim.fade_scale_in)
+            )
+        }, 120)
+        actions.postDelayed({
+            actions.startAnimation(
+                android.view.animation.AnimationUtils.loadAnimation(this, R.anim.fade_slide_up)
+            )
+        }, 240)
+        features.postDelayed({
+            features.startAnimation(
+                android.view.animation.AnimationUtils.loadAnimation(this, R.anim.fade_slide_up)
+            )
+        }, 360)
+        listOf(
+            findViewById<android.view.View>(R.id.feature_1),
+            findViewById<android.view.View>(R.id.feature_2),
+            findViewById<android.view.View>(R.id.feature_3),
+            findViewById<android.view.View>(R.id.feature_4),
+        ).forEachIndexed { i, v ->
+            v.postDelayed({
+                v.startAnimation(
+                    android.view.animation.AnimationUtils.loadAnimation(this, R.anim.pop_in)
+                )
+            }, 420L + i * 90L)
+        }
+    }
+
+    /** Мягкая пульсация карточки статуса при «защите активна». */
+    private fun pulseStatusIfActive(active: Boolean) {
+        val card = findViewById<android.view.View>(R.id.status_card)
+        card.clearAnimation()
+        if (active) {
+            card.startAnimation(
+                android.view.animation.AnimationUtils.loadAnimation(this, R.anim.pulse_soft)
+            )
+        }
+    }
+
+    private fun animateButton(v: android.view.View) {
+        v.startAnimation(
+            android.view.animation.AnimationUtils.loadAnimation(this, R.anim.pop_in)
+        )
     }
 
     override fun onResume() {
@@ -76,6 +131,7 @@ class MainActivity : Activity() {
     }
 
     private fun onPrimaryAction() {
+        animateButton(primaryButton)
         if (!BlockPreferences.isBlockRequested(this)) {
             val err = BlockService.enableLocalBlocking(this)
             if (err != null) {
@@ -313,16 +369,22 @@ class MainActivity : Activity() {
             requested && entryOn && a11yOn -> {
                 a11yStatus.text = getString(R.string.status_entry_on)
                 a11yStatus.setTextColor(getColor(R.color.mint))
+                pulseStatusIfActive(true)
             }
             requested && entryOn -> {
                 a11yStatus.text = getString(R.string.status_a11y_off)
                 a11yStatus.setTextColor(getColor(R.color.amber))
+                pulseStatusIfActive(false)
             }
             requested && !entryOn -> {
                 a11yStatus.text = getString(R.string.status_entry_off)
                 a11yStatus.setTextColor(getColor(R.color.cyan))
+                pulseStatusIfActive(true)
             }
-            else -> a11yStatus.text = ""
+            else -> {
+                a11yStatus.text = ""
+                pulseStatusIfActive(false)
+            }
         }
     }
 

@@ -7,4 +7,5 @@
     <color name="panel">#0c1220</color>
     <color name="text_primary">#edf4ff</color>
     <color name="muted">#a0afc6</color>
+    <color name="divider">#1a2540</color>
 </resources>

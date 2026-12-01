@@ -12,7 +12,17 @@
 
     <string name="header_eyebrow">ТИХИЙ РЕЖИМ  /  ANDROID</string>
     <string name="header_title">Фон %1$s заблокирован\nсам.</string>
-    <string name="header_subtitle">Без компьютера: процессы, службы и уведомления мессенджера гасятся на телефоне. Другие приложения не трогает.</string>
+    <string name="header_subtitle">Гасит процессы мессенджера и при желании не даёт в него зайти. Без компьютера, без интернета.</string>
+
+    <string name="features_label">ЧТО ДЕЛАЕТ КАЖДАЯ КНОПКА</string>
+    <string name="feat1_title">Главная кнопка</string>
+    <string name="feat1_body">Включает защиту, а потом останавливает MAX: убивает процессы и сама жмёт «Принудительно остановить» в настройках приложения.</string>
+    <string name="feat2_title">Откл. блокировку</string>
+    <string name="feat2_body">Полностью выключает охрану. MAX снова можно открыть, фон и уведомления перестают гаситься.</string>
+    <string name="feat3_title">Откл. ограничение входа</string>
+    <string name="feat3_body">Только про вход: можно зайти в MAX — но его фон всё равно убивают каждые 3 секунды. Мёртвый процесс не шлёт данные.</string>
+    <string name="feat4_title">Данные MAX</string>
+    <string name="feat4_body">Пока приложение не открыто и убито в фоне — отправить почти нечего. Полный запрет интернета: ADB (Device Owner) или firewall.</string>
 
     <string name="status_section_label">СТАТУС ЗАЩИТЫ</string>
     <string name="row_device_owner">Режим</string>
